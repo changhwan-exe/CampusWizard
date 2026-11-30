@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- 바탕 · 글자 -->
+    <color name="bg">#FFF4F5F9</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="field">#FFF2F4F7</color>
+    <color name="line">#FFE8EBEF</color>
+    <color name="ink">#FF191F28</color>
+    <color name="ink2">#FF4E5968</color>
+    <color name="sub">#FF8B95A1</color>
+
+    <!-- 포인트 색 (마법사 보라) -->
+    <color name="primary">#FF5B4CF0</color>
+    <color name="primary_dark">#FF4337C9</color>
+    <color name="primary_soft">#FFEFEDFF</color>
+    <color name="hero_start">#FF6C5CE7</color>
+    <color name="hero_end">#FF4C6EF5</color>
+
+    <!-- 상태 색 -->
+    <color name="warn">#FFF04452</color>
+    <color name="warn_soft">#FFFFEDEF</color>
+    <color name="good">#FF0EA472</color>
+    <color name="good_soft">#FFE3F8EF</color>
+    <color name="white_70">#B3FFFFFF</color>
+    <color name="white_30">#4DFFFFFF</color>
+</resources>

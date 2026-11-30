@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 첫 화면 오른쪽 위 더보기(⋮) 메뉴 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/itemImport"
+        android:title="시간표 불러오기 (UWIN·캡처·에타)" />
+    <item
+        android:id="@+id/itemSample"
+        android:title="샘플 시간표 불러오기" />
+    <item
+        android:id="@+id/itemClear"
+        android:title="담은 분반 모두 지우기" />
+</menu>

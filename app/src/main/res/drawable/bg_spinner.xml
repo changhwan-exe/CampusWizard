@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 회색 입력칸 + 오른쪽 화살표 (Spinner 배경) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_input" />
+    <item
+        android:width="20dp"
+        android:height="20dp"
+        android:drawable="@drawable/ic_expand"
+        android:end="12dp"
+        android:gravity="end|center_vertical" />
+</layer-list>

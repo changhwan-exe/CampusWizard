@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 요일 (분반 추가 대화상자의 Spinner) -->
+    <string-array name="days">
+        <item>월</item>
+        <item>화</item>
+        <item>수</item>
+        <item>목</item>
+        <item>금</item>
+    </string-array>
+
+    <!-- 건물 정보: 호관 번호, x(m), y(m), 엘리베이터(1=있음, 0=없음)
+         x, y 는 캠퍼스 지도에서 건물 위치를 m 단위로 옮긴 값 (왼쪽 위가 0,0) -->
+    <string-array name="buildings">
+        <item>1,300,200,0</item>
+        <item>2,380,170,0</item>
+        <item>3,450,230,0</item>
+        <item>5,220,300,0</item>
+        <item>6,280,390,0</item>
+        <item>7,520,320,1</item>
+        <item>9,610,250,1</item>
+        <item>14,700,420,1</item>
+        <item>22,140,480,0</item>
+        <item>26,830,520,1</item>
+        <item>19,760,300,1</item>
+        <item>36,920,160,1</item>
+    </string-array>
+
+    <!-- 샘플 분반: 과목명, 요일, 시작 교시, 끝 교시, 강의실(호관-호수, 호수의 백의 자리가 층) -->
+    <string-array name="sample_sections">
+        <item>모바일프로그래밍,월,1,3,7-411</item>
+        <item>모바일프로그래밍,수,5,7,7-211</item>
+        <item>자료구조,월,4,6,36-603</item>
+        <item>자료구조,화,1,3,3-305</item>
+        <item>자료구조,목,4,6,22-201</item>
+        <item>컴퓨터네트워크,월,4,6,2-208</item>
+        <item>컴퓨터네트워크,수,2,4,26-701</item>
+        <item>컴퓨터네트워크,금,1,3,9-312</item>
+        <item>확률과통계,화,4,6,22-504</item>
+        <item>확률과통계,목,1,3,36-302</item>
+        <item>확률과통계,수,1,3,14-807</item>
+        <item>대학영어,화,7,9,26-205</item>
+        <item>대학영어,목,7,9,1-101</item>
+        <item>대학영어,금,4,6,5-606</item>
+        <item>운영체제,월,7,9,9-510</item>
+        <item>운영체제,수,7,9,3-402</item>
+        <item>운영체제,목,1,3,7-609</item>
+    </string-array>
+
+    <!-- 과목 그룹별 배경색 (목록 배지, 시간표 블록, 지도 표시) -->
+    <string-array name="course_colors">
+        <item>#FFE5E2FF</item>
+        <item>#FFD9F2E6</item>
+        <item>#FFFFEBC7</item>
+        <item>#FFFFE0E3</item>
+        <item>#FFD8ECFF</item>
+        <item>#FFFCE3F4</item>
+        <item>#FFD7F3F5</item>
+        <item>#FFECEEF1</item>
+    </string-array>
+
+    <!-- 같은 순서의 글자색 (배경보다 진한 같은 계열 색) -->
+    <string-array name="course_text_colors">
+        <item>#FF4A3FC2</item>
+        <item>#FF157A55</item>
+        <item>#FF9A6200</item>
+        <item>#FFB4323F</item>
+        <item>#FF1F63B5</item>
+        <item>#FFA3317F</item>
+        <item>#FF12737C</item>
+        <item>#FF4E5968</item>
+    </string-array>
+
+    <!-- 교시 (분반 추가 대화상자의 Spinner) -->
+    <string-array name="periods">
+        <item>1교시</item>
+        <item>2교시</item>
+        <item>3교시</item>
+        <item>4교시</item>
+        <item>5교시</item>
+        <item>6교시</item>
+        <item>7교시</item>
+        <item>8교시</item>
+        <item>9교시</item>
+    </string-array>
+
+</resources>

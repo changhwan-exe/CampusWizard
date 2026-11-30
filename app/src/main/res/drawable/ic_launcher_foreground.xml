@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 아이콘 전경: 흰 시간표 카드 위에 마법 지팡이 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 시간표 카드 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38,34h32a6,6 0,0 1,6 6v28a6,6 0,0 1,-6 6h-32a6,6 0,0 1,-6 -6v-28a6,6 0,0 1,6 -6z" />
+    <!-- 시간표 블록 -->
+    <path
+        android:fillColor="#FFC9C2FF"
+        android:pathData="M38,44h10v12h-10z" />
+    <path
+        android:fillColor="#FFB7E8D2"
+        android:pathData="M51,50h10v14h-10z" />
+    <path
+        android:fillColor="#FFFFDDA0"
+        android:pathData="M64,42h8v10h-8z" />
+    <!-- 반짝이 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M75,26l1.6,3.4 3.4,1.6 -3.4,1.6 -1.6,3.4 -1.6,-3.4 -3.4,-1.6 3.4,-1.6z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,74l1.2,2.6 2.6,1.2 -2.6,1.2 -1.2,2.6 -1.2,-2.6 -2.6,-1.2 2.6,-1.2z" />
+</vector>
