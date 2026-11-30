@@ -473,6 +473,8 @@ public class MainActivity extends AppCompatActivity {
                     excelPicker.launch(new String[]{
                             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                             "application/vnd.ms-excel", "application/octet-stream"});
+                } else if (id == R.id.choiceCatalog) {
+                    showCatalogDialog();
                 } else if (id == R.id.choiceImage) {
                     imagePicker.launch(new PickVisualMediaRequest.Builder()
                             .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
@@ -482,9 +484,57 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         };
+        dialogView.findViewById(R.id.choiceCatalog).setOnClickListener(listener);
         dialogView.findViewById(R.id.choiceExcel).setOnClickListener(listener);
         dialogView.findViewById(R.id.choiceImage).setOnClickListener(listener);
         dialogView.findViewById(R.id.choiceLink).setOnClickListener(listener);
+    }
+
+    // 0) 개설강좌: res/raw/courses.txt (UWINS 강의시간 조회 표를 복사해 붙여넣은 글자)에서 과목 고르기
+    //    학기가 바뀌면 courses.txt 내용만 새 표로 바꾸면 됨
+    void showCatalogDialog() {
+        final Importer.Result all;
+        try (InputStream in = getResources().openRawResource(R.raw.courses)) {
+            all = CourseListImporter.parse(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8),
+                    campus, Section.nextBundle(sections));
+        } catch (IOException e) {
+            showImportError("개설강좌 목록을 읽지 못했어요.");
+            return;
+        }
+        final String[] names = all.courses.toArray(new String[0]);
+        String[] labels = new String[names.length];
+        for (int i = 0; i < names.length; i++) {
+            ArrayList<Integer> bundles = new ArrayList<>();
+            for (Section s : all.sections) {
+                if (s.name.equals(names[i]) && !bundles.contains(s.bundle)) bundles.add(s.bundle);
+            }
+            labels[i] = names[i] + "  (분반 " + bundles.size() + "개)";
+        }
+        final boolean[] checked = new boolean[names.length];
+        dialogBuilder()
+                .setTitle("담을 과목을 골라 주세요")
+                .setMultiChoiceItems(labels, checked, new DialogInterface.OnMultiChoiceClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which, boolean isChecked) {
+                        checked[which] = isChecked;
+                    }
+                })
+                .setPositiveButton("담기", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        Importer.Result picked = new Importer.Result();
+                        for (int i = 0; i < names.length; i++) {
+                            if (!checked[i]) continue;
+                            picked.courses.add(names[i]);
+                            for (Section s : all.sections) if (s.name.equals(names[i])) picked.sections.add(s);
+                        }
+                        if (picked.courses.isEmpty()) return;
+                        String error = applyResult(picked);
+                        if (error != null) showImportError(error);
+                    }
+                })
+                .setNegativeButton("취소", null)
+                .show();
     }
 
     // 1) UWIN 엑셀: 파일 고르기 -> zip 풀어서 표 읽기

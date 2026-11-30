@@ -1,7 +1,8 @@
 package com.changhwan.campuswizard;
 
 // 캠퍼스 건물 정보(좌표, 엘리베이터)와 강의실 사이 이동 시간 계산
-// arrays.xml 의 buildings 사용: "호관,x(m),y(m),엘리베이터(1/0)"
+// arrays.xml 의 buildings 사용: "호관,x(m),y(m),엘리베이터(1/0),[실제 걷는 거리(m)...]"
+// 걷는 거리는 uou-campus.site 의 캠퍼스 길 데이터로 미리 계산한 값 (줄 순서대로 각 호관까지)
 public class Campus {
     static final int WALK_PER_MIN = 60;          // 1분에 걷는 거리(m), 언덕길이라 느리게 잡음
     static final int BREAK_MIN = 10;             // 쉬는 시간(분)
@@ -13,6 +14,8 @@ public class Campus {
     boolean[] exists = new boolean[1000];        // 지도에 있는 호관인지
     boolean[] elevator = new boolean[1000];      // 엘리베이터가 있는지
     int[] numbers;                               // 지도에 있는 호관 번호 (arrays.xml 순서)
+    int[] index = new int[1000];                 // 호관 번호 -> arrays.xml 줄 번호
+    int[][] walk;                                // 길을 따라 걷는 거리(m), 없으면 직선거리 사용
 
     Campus(String[] lines) {
         numbers = new int[lines.length];
@@ -24,6 +27,12 @@ public class Campus {
             by[no] = Integer.parseInt(p[2]);
             elevator[no] = p[3].equals("1");
             exists[no] = true;
+            index[no] = i;
+            if (p.length > 4) {
+                if (walk == null) walk = new int[lines.length][];
+                walk[i] = new int[p.length - 4];
+                for (int k = 4; k < p.length; k++) walk[i][k - 4] = Integer.parseInt(p[k]);
+            }
         }
     }
 
@@ -31,8 +40,9 @@ public class Campus {
         return no >= 0 && no < exists.length && exists[no];
     }
 
-    // 두 건물 사이 직선거리 (m)
+    // 두 건물 사이 거리 (m): 걷는 거리 표가 있으면 그 값, 없으면 직선거리
     int distance(int b1, int b2) {
+        if (walk != null) return walk[index[b1]][index[b2]];
         double dx = bx[b1] - bx[b2];
         double dy = by[b1] - by[b2];
         return (int) Math.round(Math.sqrt(dx * dx + dy * dy));

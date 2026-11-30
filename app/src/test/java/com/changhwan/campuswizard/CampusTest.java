@@ -64,4 +64,13 @@ public class CampusTest {
         assertEquals("9층까지 계단", campus.climbText(a, c));
         assertEquals("6층까지 엘리베이터", campus.climbText(b, new Section("d", 0, 3, 3, 7, 611)));
     }
+
+    // 걷는 거리 표가 있으면 직선거리(300m) 대신 표의 값을 씀
+    @Test
+    public void walkTable() {
+        Campus c = new Campus(new String[]{"7,0,0,1,0,420", "22,300,0,0,420,0"});
+        assertEquals(420, c.distance(7, 22));
+        assertEquals(0, c.distance(22, 22));
+        assertEquals(300, campus.distance(7, 22));
+    }
 }
