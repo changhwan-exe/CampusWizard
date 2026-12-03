@@ -247,7 +247,8 @@
                 android:background="@drawable/bg_icon_soft"
                 android:contentDescription="@null"
                 android:padding="20dp"
-                android:src="@drawable/ic_wand_primary" />
+                android:src="@drawable/ic_wand"
+                android:tint="@color/primary" />
 
             <TextView
                 style="@style/Text.CardTitle"
