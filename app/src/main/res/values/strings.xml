@@ -26,25 +26,10 @@
     <string name="c_days_desc">학교 가는 날이 적은 시간표</string>
     <string name="c_afternoon">오후 수업 우선</string>
     <string name="c_afternoon_desc">오전 수업을 피하는 시간표</string>
-    <string name="c_lunch">점심 우선</string>
-    <string name="c_lunch_desc">매일 11~14시 사이 1시간 이상 점심 공강</string>
-    <string name="c_compact">우주공강 회피</string>
-    <string name="c_compact_desc">하루 안의 공강을 줄인 시간표</string>
-    <string name="kind_synergy">도움</string>
-    <string name="kind_mild">조건에 따라</string>
-    <string name="kind_conflict">충돌</string>
-    <string name="tradeoff_line">[%1$s] %2$s · %3$s: %4$s</string>
+    <string name="tradeoff_line">%1$s · %2$s: %3$s</string>
     <string name="sum_few">조건을 두 개 이상 고르면 서로의 관계를 알려 드려요</string>
     <string name="sum_good">함께 맞추기 좋은 조합이에요</string>
     <string name="sum_mild">함께 맞출 수 있지만 과목에 따라 일부는 못 맞출 수 있어요</string>
-    <string name="sum_conflict">모두 동시에 맞추긴 어려워요. 순위가 높은 조건부터 맞출게요</string>
     <string name="t_route_days">날을 줄이면 하루에 수업이 몰려 건물 이동이 늘 수 있어요</string>
-    <string name="t_route_lunch">점심 공강이 길어 멀리 이동해도 시간이 충분해요</string>
-    <string name="t_route_compact">공강 없이 붙이면 쉬는 시간 안에 먼 건물로 못 갈 수 있어요</string>
     <string name="t_days_afternoon">학점이 많으면 날을 줄이려 오전 수업까지 써야 해요</string>
-    <string name="t_days_lunch">날이 줄수록 하루가 길어져 점심 공강 자리가 없어져요</string>
-    <string name="t_days_compact">둘 다 학교에 머무는 시간을 줄여요</string>
-    <string name="t_afternoon_lunch">오후에만 수업이 있는 날은 점심이 저절로 비어요</string>
-    <string name="t_afternoon_compact">오후에 연강으로 붙이기 좋아요</string>
-    <string name="t_lunch_compact">점심 공강도 공강이라, 하루가 점심 시간대를 가로지르면 부딪혀요</string>
 </resources>

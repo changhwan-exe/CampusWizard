@@ -4,9 +4,7 @@ package com.changhwan.campuswizard;
 public enum Criterion {
     ROUTE(R.string.c_route, R.string.c_route_desc),
     FEWER_DAYS(R.string.c_days, R.string.c_days_desc),
-    AFTERNOON(R.string.c_afternoon, R.string.c_afternoon_desc),
-    LUNCH(R.string.c_lunch, R.string.c_lunch_desc),
-    COMPACT(R.string.c_compact, R.string.c_compact_desc);
+    AFTERNOON(R.string.c_afternoon, R.string.c_afternoon_desc);
 
     public final int nameRes, descRes;
 

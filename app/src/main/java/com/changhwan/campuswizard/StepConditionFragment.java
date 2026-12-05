@@ -58,20 +58,17 @@ public class StepConditionFragment extends Fragment {
 
         // 고른 조건끼리 모든 쌍의 관계를 모아 안내 (순위 순서대로)
         StringBuilder pairs = new StringBuilder();
-        boolean conflict = false, mild = false;
         for (int i = 0; i < ranking.size(); i++) {
             for (int j = i + 1; j < ranking.size(); j++) {
                 Tradeoff t = Tradeoff.find(ranking.get(i), ranking.get(j));
                 if (t == null) continue;
-                conflict |= t.kind == Tradeoff.Kind.CONFLICT;
-                mild |= t.kind == Tradeoff.Kind.MILD;
                 if (pairs.length() > 0) pairs.append('\n');
-                pairs.append(getString(R.string.tradeoff_line, getString(t.kind.labelRes),
+                pairs.append(getString(R.string.tradeoff_line,
                         getString(ranking.get(i).nameRes), getString(ranking.get(j).nameRes), getString(t.textRes)));
             }
         }
         tvSummary.setText(ranking.size() < 2 ? R.string.sum_few
-                : conflict ? R.string.sum_conflict : mild ? R.string.sum_mild : R.string.sum_good);
+                : pairs.length() > 0 ? R.string.sum_mild : R.string.sum_good);
         tvPairs.setText(pairs);
     }
 }
