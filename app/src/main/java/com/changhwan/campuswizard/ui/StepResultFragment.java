@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.changhwan.campuswizard.R;
 import com.changhwan.campuswizard.model.Candidate;
+import com.changhwan.campuswizard.model.Criterion;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,7 +18,7 @@ import java.util.List;
 public class StepResultFragment extends Fragment {
     private WizardViewModel wizard;
     private TimetableController controller;
-    private final List<TextView> tabs = new ArrayList<>();
+    private final List<View> tabs = new ArrayList<>();
     private TextView tvSummary;
 
     public StepResultFragment() {
@@ -37,11 +38,16 @@ public class StepResultFragment extends Fragment {
             view.findViewById(R.id.tvEmpty).setVisibility(View.VISIBLE);
             return;
         }
+        List<String> mine = new ArrayList<>();
+        for (Criterion c : wizard.ranking) mine.add(c.emoji + " " + getString(c.nameRes));
+        ((TextView) view.findViewById(R.id.tvPriority)).setText(getString(R.string.result_priority, String.join(" › ", mine)));
+        String[] focus = getResources().getStringArray(R.array.result_focus);
         LinearLayout tabBox = view.findViewById(R.id.tabs);
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (int i = 0; i < wizard.candidates.size(); i++) {
-            TextView tab = (TextView) inflater.inflate(R.layout.item_result_tab, tabBox, false);
-            tab.setText(getString(R.string.result_tab, i + 1));
+            View tab = inflater.inflate(R.layout.item_result_tab, tabBox, false);
+            ((TextView) tab.findViewById(R.id.tvTabTitle)).setText(getString(R.string.result_tab, i + 1));
+            ((TextView) tab.findViewById(R.id.tvTabFocus)).setText(focus[i]);
             int index = i;
             tab.setOnClickListener(v -> {
                 wizard.selected = index;

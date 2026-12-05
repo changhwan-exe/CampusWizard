@@ -11,10 +11,12 @@
     <string name="step_condition">조건 고르기</string>
     <string name="step_result">결과</string>
     <string name="search_hint">과목명 검색</string>
-    <string name="picked_count">담은 과목 %1$d개</string>
-    <string name="section_count">분반 %1$d개</string>
+    <string name="picked_count">총 %1$d학점 · 전공 %2$d · 교양 %3$d · 과목 %4$d개</string>
+    <string name="tab_major">전공</string>
+    <string name="tab_liberal">교양</string>
+    <string name="section_count">%1$d학점 · 분반 %2$d개</string>
     <string name="pick_one">과목을 하나 이상 담아 주세요</string>
-    <string name="section_selected">분반 %1$d/%2$d 선택</string>
+    <string name="section_selected">%1$d학점 · 분반 %2$d/%3$d 선택</string>
     <string name="section_head">%1$s분반 · %2$s · %3$s</string>
     <string name="section_toggle">분반 펼치기·접기</string>
     <string name="pick_rank">1순위 조건을 하나 골라 주세요</string>
@@ -37,7 +39,13 @@
     <string name="rank_line">%1$d순위  %2$s</string>
     <string name="rank_empty">비어 있어요</string>
     <string name="result_tab">추천 %1$d</string>
+    <string-array name="result_focus">
+        <item>순위대로</item>
+        <item>점심 확보</item>
+        <item>우주공강 줄이기</item>
+    </string-array>
     <string name="result_summary">등교 %1$d일 · 건물 이동 %2$d분 · 오전 수업 %3$.1f시간</string>
+    <string name="result_priority">내 우선순위  %1$s</string>
     <string name="result_empty">시간이 겹치지 않는 조합이 없어요.\n이전으로 돌아가 분반을 더 담아 보세요.</string>
     <string name="no_result">고를 수 있는 시간표가 없어요</string>
 </resources>

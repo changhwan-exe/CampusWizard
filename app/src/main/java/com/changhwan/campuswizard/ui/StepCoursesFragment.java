@@ -25,6 +25,8 @@ public class StepCoursesFragment extends Fragment {
     private WizardViewModel wizard;
     private SubjectAdapter adapter;
     private TextView tvPicked;
+    private String query = "";
+    private boolean liberal;   // 지금 보는 쪽: 교양이면 true
 
     public StepCoursesFragment() {
         super(R.layout.fragment_step_courses);
@@ -66,13 +68,31 @@ public class StepCoursesFragment extends Fragment {
 
             @Override
             public void afterTextChanged(Editable s) {
-                adapter.filter(s.toString());
+                query = s.toString();
+                adapter.show(query, liberal);
             }
         });
+        TextView tabMajor = view.findViewById(R.id.tabMajor), tabLiberal = view.findViewById(R.id.tabLiberal);
+        tabMajor.setActivated(true);
+        tabMajor.setOnClickListener(v -> switchTab(tabMajor, tabLiberal, false));
+        tabLiberal.setOnClickListener(v -> switchTab(tabMajor, tabLiberal, true));
         showCount();
     }
 
+    private void switchTab(TextView major, TextView liberalTab, boolean toLiberal) {
+        liberal = toLiberal;
+        major.setActivated(!toLiberal);
+        liberalTab.setActivated(toLiberal);
+        adapter.show(query, liberal);
+    }
+
     private void showCount() {
-        tvPicked.setText(getString(R.string.picked_count, wizard.picked.size()));
+        int major = 0, liberalCredits = 0;
+        for (String code : wizard.picked.keySet()) {
+            Section first = catalog.get(code).get(0);
+            if (first.isLiberal()) liberalCredits += first.credits;
+            else major += first.credits;
+        }
+        tvPicked.setText(getString(R.string.picked_count, major + liberalCredits, major, liberalCredits, wizard.picked.size()));
     }
 }

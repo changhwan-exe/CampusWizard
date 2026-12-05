@@ -17,7 +17,7 @@ import java.util.List;
 public class CourseCatalog {
     // 파일의 열 번호
     private static final int COL_CATEGORY = 0, COL_CODE = 1, COL_NAME = 2, COL_NUMBER = 3,
-            COL_TIME = 7, COL_PROFESSOR = 8, COL_ROOM = 9, COLUMNS = 10;
+            COL_CREDITS = 6, COL_TIME = 7, COL_PROFESSOR = 8, COL_ROOM = 9, COLUMNS = 10;
     // 1교시 시작(09:00), 한 교시 60분, A/B 반 교시 30분
     private static final int FIRST_PERIOD_START = 9 * 60, PERIOD_MIN = 60, HALF_MIN = 30;
 
@@ -38,10 +38,11 @@ public class CourseCatalog {
             try {
                 List<Course> meetings = meetings(c[COL_NAME], c[COL_TIME], c[COL_ROOM].split(","));
                 if (!meetings.isEmpty()) {
-                    result.add(new Section(c[COL_CODE], c[COL_NAME], c[COL_NUMBER], c[COL_CATEGORY], c[COL_PROFESSOR], meetings));
+                    result.add(new Section(c[COL_CODE], c[COL_NAME], c[COL_NUMBER], c[COL_CATEGORY],
+                            Integer.parseInt(c[COL_CREDITS]), c[COL_PROFESSOR], meetings));
                 }
             } catch (RuntimeException e) {
-                // 형식이 다르거나 토요일 같은 지원하지 않는 요일이 든 줄은 건너뜀
+                // 형식이 다르거나 학점이 숫자가 아니거나 토요일 같은 지원하지 않는 요일이 든 줄은 건너뜀
             }
         }
         return result;

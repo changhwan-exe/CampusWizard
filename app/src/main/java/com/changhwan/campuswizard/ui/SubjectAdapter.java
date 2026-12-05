@@ -31,20 +31,26 @@ public class SubjectAdapter extends BaseAdapter {
     private final Map<String, List<Section>> catalog;   // 과목번호 -> 분반들
     private final WizardViewModel wizard;               // 담은 분반(picked)과 펼친 과목(expanded)
     private List<String> shown = new ArrayList<>();
+    private String query = "";
+    private boolean liberal;   // true 면 교양, false 면 전공 과목만 보임
     private final List<Row> rows = new ArrayList<>();
 
     public SubjectAdapter(Map<String, List<Section>> catalog, WizardViewModel wizard) {
         this.catalog = catalog;
         this.wizard = wizard;
-        filter("");
+        show(query, liberal);
     }
 
-    // 과목명이나 과목번호에 query 가 들어 있는 과목만 보임
-    public void filter(String query) {
+    // 교양/전공 중 한쪽에서, 과목명이나 과목번호에 query 가 들어 있는 과목만 보임
+    public void show(String query, boolean liberal) {
+        this.query = query;
+        this.liberal = liberal;
         String q = query.trim().toLowerCase();
         shown = new ArrayList<>();
         for (String code : catalog.keySet()) {
-            if (code.toLowerCase().contains(q) || catalog.get(code).get(0).name.toLowerCase().contains(q)) shown.add(code);
+            Section first = catalog.get(code).get(0);
+            if (first.isLiberal() != liberal) continue;
+            if (code.toLowerCase().contains(q) || first.name.toLowerCase().contains(q)) shown.add(code);
         }
         notifyDataSetChanged();
     }
@@ -102,8 +108,8 @@ public class SubjectAdapter extends BaseAdapter {
                     .setImageResource(chosen != null ? R.drawable.ic_check_circle : R.drawable.ic_circle_outline);
             ((TextView) view.findViewById(R.id.tvName)).setText(sections.get(0).name);
             ((TextView) view.findViewById(R.id.tvInfo)).setText(chosen == null
-                    ? context.getString(R.string.section_count, sections.size())
-                    : context.getString(R.string.section_selected, chosen.size(), sections.size()));
+                    ? context.getString(R.string.section_count, sections.get(0).credits, sections.size())
+                    : context.getString(R.string.section_selected, sections.get(0).credits, chosen.size(), sections.size()));
             // 담은 과목에만 접기/펼치기 버튼이 보임
             boolean open = wizard.expanded.contains(row.code);
             ImageView toggle = view.findViewById(R.id.ivToggle);

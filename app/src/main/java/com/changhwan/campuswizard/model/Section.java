@@ -9,16 +9,23 @@ public class Section {
     public final String name;
     public final String number;   // 분반 "01"
     public final String category; // 이수구분 (교필, 전필, 교선, 전선). 같은 과목도 분반마다 다를 수 있음
+    public final int credits;     // 학점 (분반이 달라도 같음)
     public final String professor;
     public final List<Course> meetings;
 
-    public Section(String code, String name, String number, String category, String professor, List<Course> meetings) {
+    public Section(String code, String name, String number, String category, int credits, String professor, List<Course> meetings) {
         this.code = code;
         this.name = name;
         this.number = number;
         this.category = category;
+        this.credits = credits;
         this.professor = professor;
         this.meetings = meetings;
+    }
+
+    // 교필·교선은 교양, 나머지는 전공으로 나눔
+    public boolean isLiberal() {
+        return category.startsWith("교");
     }
 
     // "월 11:00~12:00, 수 09:00~11:00"

@@ -16,8 +16,6 @@ import java.util.Set;
 
 // 마법사 단계들이 함께 쓰는 상태 (화면을 돌려도 남음)
 public class WizardViewModel extends ViewModel {
-    private static final int RECOMMENDATIONS = 3;
-
     // 담은 과목: 과목번호 -> 후보로 남긴 분반 번호들. 과목을 담으면 모든 분반이 들어 있고, 분반이 하나도 안 남으면 과목도 빠짐
     public final Map<String, Set<String>> picked = new LinkedHashMap<>();
 
@@ -55,7 +53,7 @@ public class WizardViewModel extends ViewModel {
             if (chosen != null && chosen.contains(s.number)) groups.get(s.code).add(s);
         }
         candidates.clear();
-        candidates.addAll(TimetableMaker.make(new ArrayList<>(groups.values()), mover, ranking, RECOMMENDATIONS));
+        candidates.addAll(TimetableMaker.recommend(new ArrayList<>(groups.values()), mover, ranking));
         selected = 0;
     }
 

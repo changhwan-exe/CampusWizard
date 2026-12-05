@@ -50,7 +50,7 @@ public class WizardViewModelTest {
 
     private static Section sec(String code, String number, Day day, int hour) {
         Course c = new Course(code, "7-101", day, hour * 60, hour * 60 + 60);
-        return new Section(code, code, number, "전선", "교수", Collections.singletonList(c));
+        return new Section(code, code, number, "전선", 3, "교수", Collections.singletonList(c));
     }
 
     @Test
