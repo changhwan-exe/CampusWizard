@@ -72,6 +72,10 @@ public class WizardActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.pick_one, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (step == 1 && wizard.ranking.isEmpty()) {
+            Toast.makeText(this, R.string.pick_rank, Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (step < TITLES.length - 1) {
             step++;
             showStep();
