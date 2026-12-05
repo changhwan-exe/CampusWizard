@@ -1,10 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 왼쪽에 1dp 세로선 -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:gravity="start|fill_vertical">
-        <shape>
-            <size android:width="1dp" />
-            <solid android:color="@color/line" />
-        </shape>
+<!-- 왼쪽에 1dp 세로선. 오늘 요일 열(activated)은 연보라 바탕 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <layer-list>
+            <item>
+                <shape>
+                    <solid android:color="@color/primary_soft" />
+                </shape>
+            </item>
+            <item android:gravity="start|fill_vertical">
+                <shape>
+                    <size android:width="1dp" />
+                    <solid android:color="@color/line" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
-</layer-list>
+    <item>
+        <layer-list>
+            <item android:gravity="start|fill_vertical">
+                <shape>
+                    <size android:width="1dp" />
+                    <solid android:color="@color/line" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

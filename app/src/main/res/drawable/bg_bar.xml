@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 하단 버튼 바: 흰 바탕 + 위쪽 1dp 선 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@color/surface" />
+        </shape>
+    </item>
+    <item android:gravity="top|fill_horizontal">
+        <shape>
+            <size android:height="1dp" />
+            <solid android:color="@color/line" />
+        </shape>
+    </item>
+</layer-list>

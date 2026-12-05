@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 동선 목록 한 줄: 어디서 어디로, 몇 m, 몇 분 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
@@ -15,7 +16,7 @@
         android:background="@drawable/bg_pill"
         android:backgroundTint="@color/primary_soft"
         android:gravity="center"
-        android:text="1"
+        tools:text="1"
         android:textColor="@color/primary"
         android:textSize="12sp"
         android:textStyle="bold" />
@@ -31,7 +32,7 @@
             android:id="@+id/tvPath"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="7호관 → 36호관"
+            tools:text="7호관 → 36호관"
             android:textColor="@color/ink"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -41,7 +42,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="모바일프로그래밍 → 자료구조 · 640m · 약 11분"
+            tools:text="모바일프로그래밍 → 자료구조 · 640m · 약 11분"
             android:textColor="@color/sub"
             android:textSize="12sp" />
     </LinearLayout>

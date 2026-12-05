@@ -3,9 +3,12 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:descendantFocusability="blocksDescendants"
+    android:background="@drawable/bg_rank_card"
     android:gravity="center_vertical"
     android:orientation="horizontal"
+    android:paddingStart="14dp"
     android:paddingTop="12dp"
+    android:paddingEnd="8dp"
     android:paddingBottom="12dp">
 
     <ImageView

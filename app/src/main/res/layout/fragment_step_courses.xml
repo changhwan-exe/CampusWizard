@@ -29,7 +29,7 @@
         android:id="@+id/etSearch"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:background="@drawable/bg_input"
+        android:background="@drawable/bg_card"
         android:hint="@string/search_hint"
         android:importantForAutofill="no"
         android:inputType="text"
@@ -62,6 +62,10 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:divider="@color/line"
-        android:dividerHeight="1dp" />
+        android:clipToPadding="false"
+        android:scrollbars="none"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="8dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp" />
 </LinearLayout>

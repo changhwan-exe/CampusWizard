@@ -1,7 +1,6 @@
 package com.changhwan.campuswizard.model;
 
 import java.util.List;
-import java.util.Locale;
 
 // 개설강좌의 분반 하나. 시간은 요일별 Course 블록으로 들고 있음
 public class Section {
@@ -33,12 +32,8 @@ public class Section {
         StringBuilder sb = new StringBuilder();
         for (Course c : meetings) {
             if (sb.length() > 0) sb.append(", ");
-            sb.append(c.day.label).append(' ').append(clock(c.startMin)).append('~').append(clock(c.endMin));
+            sb.append(c.day.label).append(' ').append(Course.clock(c.startMin)).append('~').append(Course.clock(c.endMin));
         }
         return sb.toString();
-    }
-
-    private static String clock(int min) {
-        return String.format(Locale.US, "%02d:%02d", min / 60, min % 60);
     }
 }

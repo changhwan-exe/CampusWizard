@@ -1,6 +1,7 @@
 package com.changhwan.campuswizard.model;
 
 import java.io.Serializable;
+import java.util.Locale;
 
 // 수업 하나의 한 요일 시간. 시간은 자정부터 흐른 분 (09:00 = 540)
 public class Course implements Serializable {
@@ -16,6 +17,11 @@ public class Course implements Serializable {
         this.day = day;
         this.startMin = startMin;
         this.endMin = endMin;
+    }
+
+    // 자정부터 흐른 분 -> "09:00"
+    public static String clock(int min) {
+        return String.format(Locale.US, "%02d:%02d", min / 60, min % 60);
     }
 
     // 강의실 "7-615" -> 7호관, 읽을 수 없으면 -1

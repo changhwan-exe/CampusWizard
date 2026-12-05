@@ -52,6 +52,11 @@ public class TimetableController {
         }
     }
 
+    // 그 요일 열을 연보라로 (null 이면 강조 없음)
+    public void highlight(Day today) {
+        for (Day d : Day.values()) columns[d.ordinal()].setActivated(d == today);
+    }
+
     // 과목마다 색 하나 (시간표와 지도가 같은 색을 씀)
     public static Map<String, Integer> colorsOf(List<Course> courses) {
         Map<String, Integer> colors = new HashMap<>();

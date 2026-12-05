@@ -104,6 +104,7 @@ public class SubjectAdapter extends BaseAdapter {
         if (subject) {
             List<Section> sections = catalog.get(row.code);
             Set<String> chosen = wizard.picked.get(row.code);
+            view.setActivated(chosen != null);   // 담은 과목 카드는 보라 테두리
             ((ImageView) view.findViewById(R.id.ivState))
                     .setImageResource(chosen != null ? R.drawable.ic_check_circle : R.drawable.ic_circle_outline);
             ((TextView) view.findViewById(R.id.tvName)).setText(sections.get(0).name);

@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -29,8 +28,42 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/ink"
-            android:textSize="20sp"
+            android:textSize="22sp"
             android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 진행 막대: 지금 단계까지 보라색 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="8dp"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/bar1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/bg_step" />
+
+        <View
+            android:id="@+id/bar2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_step" />
+
+        <View
+            android:id="@+id/bar3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_step" />
     </LinearLayout>
 
     <androidx.fragment.app.FragmentContainerView
@@ -42,22 +75,24 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_bar"
         android:orientation="horizontal"
         android:padding="12dp">
 
         <Button
             android:id="@+id/btnPrev"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Button.BigOutlined"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:text="@string/prev" />
 
         <Button
             android:id="@+id/btnNext"
+            style="@style/Button.Big"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_weight="2" />
     </LinearLayout>
 </LinearLayout>

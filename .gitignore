@@ -22,3 +22,4 @@ local.properties
 /보고서/*.zip
 *.pptx
 __pycache__/
+/보고서/작업파일/cover.json

@@ -2,6 +2,7 @@ package com.changhwan.campuswizard.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,6 +22,7 @@ public class WizardActivity extends AppCompatActivity {
     private int step = 0;
     private TextView tvTitle;
     private Button btnNext;
+    private final View[] bars = new View[TITLES.length];
     private WizardViewModel wizard;
 
     @Override
@@ -29,6 +31,9 @@ public class WizardActivity extends AppCompatActivity {
         setContentView(R.layout.activity_wizard);
         tvTitle = findViewById(R.id.tvTitle);
         btnNext = findViewById(R.id.btnNext);
+        bars[0] = findViewById(R.id.bar1);
+        bars[1] = findViewById(R.id.bar2);
+        bars[2] = findViewById(R.id.bar3);
         wizard = new ViewModelProvider(this).get(WizardViewModel.class);
         if (savedInstanceState != null) step = savedInstanceState.getInt("step");
 
@@ -54,7 +59,8 @@ public class WizardActivity extends AppCompatActivity {
         Fragment fragment = step == 0 ? new StepCoursesFragment()
                 : step == 1 ? new StepConditionFragment() : new StepResultFragment();
         getSupportFragmentManager().beginTransaction().replace(R.id.container, fragment).commit();
-        tvTitle.setText(getString(R.string.step_title, step + 1, TITLES.length, getString(TITLES[step])));
+        tvTitle.setText(TITLES[step]);
+        for (int i = 0; i < bars.length; i++) bars[i].setActivated(i <= step);
         btnNext.setText(step == TITLES.length - 1 ? R.string.finish_wizard : R.string.next);
     }
 

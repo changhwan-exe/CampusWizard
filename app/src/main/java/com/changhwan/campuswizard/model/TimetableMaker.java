@@ -33,6 +33,7 @@ public class TimetableMaker {
     public static List<Candidate> recommend(List<List<Section>> groups, Mover mover, List<Criterion> ranking) {
         List<Candidate> pool = pool(groups, mover);
         List<Candidate> result = new ArrayList<>();
+        // 이 순서가 결과 화면 탭 이름(strings.xml 의 result_focus)과 같아야 함
         for (Key lead : new Key[]{null, LUNCH, GAP}) {
             if (pool.isEmpty()) break;
             List<Key> keys = keys(ranking);

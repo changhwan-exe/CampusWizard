@@ -1,7 +1,7 @@
 # 프로젝트 보고서(.docx) 만들기 - 울산대학교 레포트 표지 템플릿을 바탕으로 본문을 이어 붙임
-# 순서: 1) gradlew testDebugUnitTest      (app/build/report_numbers.txt 에 결과 수치 생성)
-#       2) python 보고서/작업파일/make_diagrams.py   (구조도 그림)
-#       3) python 보고서/작업파일/make_report.py     -> 보고서/CampusWizard_보고서.docx
+# 순서: 1) python 보고서/작업파일/make_diagrams.py   (구조도 그림)
+#       2) python 보고서/작업파일/make_report.py     -> 보고서/CampusWizard_보고서.docx
+# 화면 캡처는 보고서/작업파일/shots/ (새 앱, 에뮬레이터에서 찍음), 그림은 img/
 # 코드 발췌는 실제 소스 파일에서 그때그때 읽어 오므로, 코드를 고친 뒤 다시 실행하면 보고서도 맞춰짐
 # 표지에 들어갈 학과·학번·담당 교수는 아래 COVER 에 적으면 됨 (비워 두면 표지에 빈칸으로 남음)
 import os
@@ -19,6 +19,13 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 SRC = os.path.join(ROOT, 'app', 'src', 'main', 'java', 'com', 'changhwan', 'campuswizard')
 RES = os.path.join(ROOT, 'app', 'src', 'main', 'res')
 IMG = os.path.join(HERE, 'img')
+SHOTS = os.path.join(HERE, 'shots')
+
+
+def img_path(name):
+    p = os.path.join(SHOTS, name)
+    return p if os.path.exists(p) else os.path.join(IMG, name)
+
 TEMPLATE = os.path.join(os.path.dirname(HERE), '울산대학교_레포트_표지_2026.docx')
 OUT = os.path.join(os.path.dirname(HERE), 'CampusWizard_보고서.docx')
 
@@ -33,6 +40,13 @@ COVER = {
     '이름': '전창환',
     '제출일': '2026.  12.     .',
 }
+
+# 학번·학과·담당 교수는 공개 저장소에 올리지 않으려고 gitignore 된 cover.json 에서 읽음 ({"학번": "...", "학과": "...", "담당 교수": "..."})
+_cover_file = os.path.join(HERE, 'cover.json')
+if os.path.exists(_cover_file):
+    import json
+    with open(_cover_file, encoding='utf-8') as f:
+        COVER.update(json.load(f))
 
 BODY_FONT = '맑은 고딕'
 CODE_FONT = 'Consolas'
@@ -292,7 +306,7 @@ def images(items, width_cm=5.0):
         p = c.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.space_after = Pt(0)
-        p.add_run().add_picture(os.path.join(IMG, name), width=Cm(width_cm))
+        p.add_run().add_picture(img_path(name), width=Cm(width_cm))
         c2 = t.rows[1].cells[i]
         c2.text = ''
         p2 = c2.paragraphs[0]
@@ -312,7 +326,7 @@ def side_by_side(name, caption, items, width_cm=5.0):
     p = left.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after = Pt(0)
-    p.add_run().add_picture(os.path.join(IMG, name), width=Cm(width_cm))
+    p.add_run().add_picture(img_path(name), width=Cm(width_cm))
     cp = left.add_paragraph()
     cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cp.paragraph_format.space_after = Pt(0)
@@ -335,7 +349,7 @@ def figure(name, caption, width_cm=CONTENT_W):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after = Pt(0)
-    p.add_run().add_picture(os.path.join(IMG, name), width=Cm(width_cm))
+    p.add_run().add_picture(img_path(name), width=Cm(width_cm))
     c = doc.add_paragraph()
     c.alignment = WD_ALIGN_PARAGRAPH.CENTER
     add_rich(c, caption, size=8, color=SUB)
@@ -390,37 +404,6 @@ def lines_between(file, start_marker, end_marker, max_lines=None):
     return chunk
 
 
-# ---------------- 결과 수치 (ReportNumbersTest 가 만든 파일) ----------------
-numbers = read(os.path.join(ROOT, 'app', 'build', 'report_numbers.txt'))
-
-
-def result(free, prio):
-    for ln in numbers[1:]:
-        if ln.startswith(free + ' / ' + prio + ' ->'):
-            return ln
-    raise KeyError((free, prio))
-
-
-def parse_result(ln):
-    count = re.search(r'-> (\d+)개', ln).group(1)
-    m = re.search(r'1위: (\d+)m, (\d+)분, 등교 (\d+)일, 계단 (\d+)층', ln)
-    picks = re.search(r'점수 [\d.]+ \| (.*)$', ln)
-    return dict(count=count, dist=m.group(1), minutes=m.group(2), days=m.group(3), stairs=m.group(4),
-                picks=picks.group(1).strip() if picks else '')
-
-
-m_sum = re.search(r'과목 (\d+)개, 분반 (\d+)개, 시간을 따지기 전 조합 (\d+)개', numbers[0])
-N_COURSE, N_BUNDLE, N_COMBO = m_sum.group(1), m_sum.group(2), m_sum.group(3)
-R_NONE = parse_result(result('공강 없음', '동선 우선'))
-R_FREE = parse_result(result('공강 없음', '공강 우선'))
-R_LATE = parse_result(result('공강 없음', '늦게 시작'))
-R_TUE = parse_result(result('화 공강', '동선 우선'))
-SAME_TOP = R_NONE['picks'] == R_FREE['picks'] == R_LATE['picks']   # 세 기준의 1위 시간표(수업 목록)가 같은지
-
-
-def row(label, r):
-    return [label, r['count'] + '개', r['dist'] + 'm / ' + r['minutes'] + '분', r['days'] + '일', r['stairs'] + '층']
-
 
 # =====================================================================
 # 표지: 템플릿의 제목·표 칸을 그대로 채움
@@ -456,17 +439,18 @@ for p in list(doc.paragraphs)[-1:]:
 h1('1. 프로젝트 필요성 및 개요', new_page=True)
 h2('1.1 개발 이유와 필요성')
 para('수강신청 전에 많은 학생이 에브리타임의 시간표 마법사로 시간이 겹치지 않는 조합을 미리 만들어 봅니다. '
-     '그런데 이 방식은 **시간만** 봅니다. 울산대 캠퍼스는 건물이 40개가 넘고 가로로 약 1km라서, 먼 건물이나 엘리베이터 없는 건물의 높은 층으로 '
-     '옮겨 다니는 시간표가 생깁니다. 시간만 보는 방식으로는 이런 조합을 미리 거르지 못해 시간표를 확정한 뒤에야 불편을 알게 됩니다. 그래서 **강의실이 있는 호관, 층, 엘리베이터까지 따져서 '
+     '그런데 이 방식은 **시간만** 봅니다. 울산대 캠퍼스는 건물이 40개가 넘어서 연강인데 서로 먼 건물이거나, 엘리베이터가 없는 건물의 높은 층으로 '
+     '올라가야 하는 시간표가 생깁니다. 시간만 보는 방식으로는 이런 조합을 미리 거르지 못해 시간표를 확정한 뒤에야 불편을 알게 됩니다. 그래서 **강의실이 있는 호관과 층, 걷는 거리까지 따져서 '
      '이동이 편한 시간표를 추천하는 앱**을 만들었습니다.')
 h2('1.2 앱의 목적과 주요 사용자')
-bullets(['**목적**: 듣고 싶은 과목의 분반 후보를 담으면, 시간이 겹치지 않는 조합을 모두 만들고 강의실 사이 이동 시간·공강·계단 부담으로 점수를 매겨 순위대로 보여 줍니다.',
-         '**주요 사용자**: 울산대에서 수강신청을 준비하는 학생. 특히 학교 가는 날을 줄이고 싶거나, 연강 사이 이동이 부담되거나, 엘리베이터 없는 건물의 높은 층을 피하고 싶은 학생.'])
+bullets(['**목적**: 듣고 싶은 과목과 분반 후보를 담고 우선순위를 고르면, 시간이 겹치지 않는 모든 조합 중에서 **추천 시간표 3개**를 만들어 큰 시간표와 이동 경로 지도로 보여 줍니다.',
+         '**주요 사용자**: 울산대에서 수강신청을 준비하는 학생. 특히 건물 사이 이동을 줄이고 싶거나, 등교하는 날을 줄이고 싶거나, 점심시간을 확보하고 싶은 학생.'])
 h2('1.3 해결하려는 문제와 기대 효과')
 table(['기존 방식의 문제', '이 앱의 해결', '기대 효과'], [
-    ['시간만 보고 조합을 만듦', '강의실 사이 걷는 시간 + 층 이동 시간을 점수에 넣음', '일주일 이동이 가장 적은 시간표가 1위'],
-    ['건물 안 층 이동을 모름', '7-211 → 2층처럼 층을 계산, 엘리베이터 없는 건물은 계단 시간으로 계산', '계단을 많이 오르는 조합이 뒤로 밀림'],
-    ['분반을 하나하나 입력해야 함', '개설강좌 표에서 과목만 고르면 분반이 모두 담김', '입력 시간 단축, 오타 방지'],
+    ['시간만 보고 조합을 만듦', '강의실 사이 걷는 시간 + 층 이동 시간을 계산해 우선순위에 반영', '이동이 적은 시간표를 1순위로 추천'],
+    ['건물 안 층 이동을 모름', '강의실 번호 7-615 → 7호관 6층으로 읽고, 엘리베이터가 없으면 계단 시간으로 계산', '높은 층 연강이 뒤로 밀림'],
+    ['내가 중요하게 보는 기준을 반영하기 어려움', '"덜 걷기 / 덜 등교 / 아침 피하기" 카드를 누른 순서가 우선순위', '사람마다 다른 기준에 맞는 추천'],
+    ['점심·공강 같은 생활 요소를 못 봄', '추천 2는 점심 확보, 추천 3은 우주공강 줄이기를 먼저 적용', '한 번에 성격이 다른 시간표 3개 비교'],
 ], [4.3, 7.0, 4.7])
 
 # =====================================================================
@@ -474,20 +458,20 @@ table(['기존 방식의 문제', '이 앱의 해결', '기대 효과'], [
 # =====================================================================
 h1('2. 관련 앱 소개와 차별성')
 table(['관련 앱·서비스', '주요 기능과 특징', '한계 (이 앱과의 차이)'], [
-    ['에브리타임 시간표', '개설 강의 검색, 시간표 작성, 시간표 마법사(조건에 맞는 조합 자동 생성), 공유 링크', '강의실 위치·이동 거리를 반영하지 않음. 시간이 같으면 먼 조합과 가까운 조합을 구분하지 못함'],
+    ['에브리타임 시간표', '개설 강의 검색, 시간표 작성, 시간표 마법사(조건에 맞는 조합 자동 생성), 공유', '강의실 위치·이동 거리를 반영하지 않음. 시간이 같으면 먼 조합과 가까운 조합을 구분하지 못함'],
     ['UWIN (학교 수강신청)', '수강신청, 강의시간 조회, 신청한 시간표 확인', '신청 후 확인하는 용도. 여러 분반 조합을 비교·추천하지 않음'],
     ['지도 앱 (네이버 지도, 카카오맵)', '두 지점 사이 도보 경로와 시간', '시간표와 연결되지 않아 강의실 쌍마다 직접 검색. 건물 안 층 이동·엘리베이터를 모름'],
-    ['울산대 캠퍼스 길찾기 (uou-campus.site)', '캠퍼스 두 건물 사이의 최소 시간·지름길 안내 (보행로·계단 반영)', '시간표와 연결되지 않음. **이 앱은 이 사이트의 길 데이터와 최소 시간 계산식을 사용**'],
+    ['울산대 캠퍼스 길찾기 (uou-campus.site)', '캠퍼스 두 건물 사이의 최소 시간·지름길 안내 (보행로·계단 반영)', '시간표와 연결되지 않음. **이 앱은 이 사이트의 보행 길 데이터와 최소 시간 계산식을 사용**'],
 ], [3.6, 6.2, 6.2])
 table(['기능', '에타 시간표', 'UWIN', '지도 앱', '이 앱'], [
-    ['분반 조합 자동 생성', 'O', 'X', 'X', 'O (재귀 탐색 + 가지치기)'],
-    ['공강 요일 조건', 'O', 'X', 'X', 'O (누를 때마다 조합 수가 바로 바뀜)'],
-    ['강의실 사이 이동 시간', 'X', 'X', '하나씩 검색', 'O (일주일 이동 거리·시간)'],
-    ['층·엘리베이터 반영', 'X', 'X', 'X', 'O (7-211 → 2층, 엘리베이터 여부)'],
-    ['요일별 동선 지도', 'X', 'X', '하나씩 검색', 'O (건물·길을 직접 그린 지도)'],
+    ['분반 조합 자동 생성', 'O', 'X', 'X', 'O (겹침 제외 + 재귀 탐색)'],
+    ['우선순위 직접 선택', '일부', 'X', 'X', 'O (누른 순서대로 거르기)'],
+    ['강의실 사이 이동 시간', 'X', 'X', '하나씩 검색', 'O (걷기 + 층 이동)'],
+    ['점심·우주공강 기준 추천', 'X', 'X', 'X', 'O (추천 2, 3)'],
+    ['요일별 이동 경로 지도', 'X', 'X', '하나씩 검색', 'O (캠퍼스 지도 위에 경로)'],
 ], [4.3, 2.3, 1.9, 2.5, 5.0], align_center_cols=(1, 2, 3))
-para('**차별점**: ① 시간뿐 아니라 **강의실 위치(호관·층·엘리베이터)** 로 시간표를 평가한다. ② 건물 안 **층 이동(계단·엘리베이터)** 까지 이동 시간에 넣는다. '
-     '③ 결과를 순위·블록 시간표·**동선 지도**로 한 화면에서 비교한다.')
+para('**차별점**: ① 시간뿐 아니라 **강의실 위치(호관·층)와 걷는 거리**로 시간표를 평가한다. ② 점수를 섞지 않고 **내가 고른 순서대로 앞 기준부터 거르는 방식**이라 결과가 왜 그렇게 나왔는지 설명할 수 있다. '
+     '③ 결과를 추천 3개·큰 시간표·**요일별 동선 지도**로 한 화면에서 비교한다.')
 
 # =====================================================================
 # 3. 개발 앱의 구조와 실행 과정
@@ -496,114 +480,88 @@ h1('3. 개발 앱의 구조와 실행 과정')
 h2('3.1 개발 환경')
 table(['항목', '내용'], [
     ['개발 도구·언어', 'Android Studio, Java(화면 로직·계산), XML(레이아웃·리소스)'],
-    ['SDK', 'minSdk 35, targetSdk 36  /  실행 확인: Pixel 8 에뮬레이터(1080×2400)'],
-    ['라이브러리', 'AppCompat, Material Components(버튼·탭·대화상자), ViewPager2'],
+    ['SDK', 'minSdk 35, targetSdk 36  /  실행 확인: 에뮬레이터(1080×2400)'],
+    ['실행 방법', '압축을 풀고 Android Studio에서 `CampusWizard` 폴더를 열어 Android 15(API 35) 이상 에뮬레이터에서 Run(▶). 단위 테스트는 `gradlew testDebugUnitTest`'],
+    ['라이브러리', 'AppCompat, Material Components(버튼), AndroidX Fragment·Lifecycle(ViewModel)'],
     ['외부 데이터', 'OpenStreetMap(건물·길·녹지 모양), 울산대 캠퍼스 길찾기(uou-campus.site)의 보행 길·최소 시간 계산식, UWINS 개설강좌 표'],
 ], [3.4, 12.6])
 h2('3.2 화면 흐름과 사용 순서')
-figure('flow.png', '그림 1. 화면 흐름도: 3단계 화면은 Intent(putExtra)로 담은 분반과 조건을 넘긴다')
-bullets(['**① 과목 담기**: "개설강좌에서 고르기"로 과목을 고르거나 "수업 추가"로 직접 입력한다. 위쪽 카드에서 과목·분반·조합 후보 수를 확인한다.',
-         '**② 조건 고르기**: 쉬고 싶은 요일과 가장 중요한 기준(동선·공강·늦게 시작)을 고른다. 만들 수 있는 시간표 수가 바로 보인다.',
-         '**③ 추천 결과**: 순위 탭을 눌러 조합을 비교한다. 블록 시간표, 요일별 동선 지도, 이동 목록(거리·층 이동·소요 시간)을 본다.'])
+figure('flow.png', '그림 1. 앱 실행 과정: 메인에서 마법사 3단계를 거쳐 결과를 메인으로 돌려준다', width_cm=14.5)
+bullets(['**메인**: 저장된 시간표를 큰 시간표와 오늘 카드, 이동 경로 지도로 보여 준다. 시간표가 없으면 "시간표 마법사" 버튼만 보인다.',
+         '**① 과목 담기**: 2026-2학기 개설강좌를 전공/교양 탭으로 보고 과목을 담는다. 담은 과목은 분반을 펼쳐 일부만 남길 수 있고, 위쪽에 총 학점이 표시된다.',
+         '**② 조건 고르기**: 원하는 시간표 문장 카드를 **누른 순서가 우선순위**가 된다. 서로 부딪히는 조건을 고르면 안내가 나온다.',
+         '**③ 결과**: 추천 1·2·3 탭을 눌러 큰 시간표와 요일별 이동 경로 지도를 비교하고, "이 시간표로 정하기"를 누르면 메인에 저장된다.'])
 h2('3.3 패키지·클래스 구조')
-figure('classes.png', '그림 2. 구조도: 화면(ui)은 계산·데이터(model)를 불러 쓰고, model은 화면을 모른다')
-para('계산과 데이터 처리(`model`)는 안드로이드 화면과 분리해서 JUnit 단위 테스트 16개로 확인했다. '
-     '화면(`ui`)은 액티비티 3개, 대화상자 3개(`SectionDialog`, `CatalogDialog`, `ConfirmDialogs`), 어댑터와 지도 View로 나눴다.')
-h2('3.4 데이터 형식과 개발 순서')
-table(['데이터', '한 줄 형식', '예'], [
-    ['수업 한 칸(Section)', '과목명,요일,시작,끝,호관-호수[,분반]', '모바일프로그래밍,수,3,3,19-509,1'],
-    ['건물 표(arrays.xml)', '호관,x,y,엘리베이터,[미터/초 …]', '1,466,313,1,0/0,95/73,…'],
-    ['개설강좌(courses.txt)', 'UWINS 표의 한 줄 = 분반 하나', '… 화7A,7B,8A 권영근 7-615 …'],
-], [4.0, 6.0, 6.0])
-table(['단계', '한 일'], [
-    ['1. 기획', '주제 선정(장소 기반 시간표 마법사), 기존 앱 조사, 3단계 화면 설계'],
-    ['2. 모델 구현', '`Section`(수업 한 칸·분반 묶기), `TimetableMaker`(조합 탐색·점수), `Campus`(이동 시간)'],
-    ['3. 화면 구현', '과목 담기·조건 고르기·결과 화면, 대화상자, 어댑터, 순위 탭(ViewPager2)'],
-    ['4. 데이터·지도', 'OpenStreetMap과 길찾기 사이트 데이터로 건물 표·지도 파일 생성(`tools/gen_buildings.js`), `RouteMapView`로 그리기'],
-    ['5. 확인', '단위 테스트 16개, 에뮬레이터에서 전체 흐름 실행, 화면 캡처'],
-], [2.6, 13.4])
+figure('classes.png', '그림 2. 구조도: 화면(ui)은 계산·데이터(model)를 불러 쓰고, model은 화면을 모른다', width_cm=15.5)
+para('계산과 데이터 처리(`model`)는 안드로이드 화면과 분리해서 JUnit 단위 테스트 31개로 확인했다. '
+     '화면(`ui`)은 액티비티 2개(`MainActivity`, `WizardActivity`)와 단계별 Fragment 3개, 어댑터와 지도 View로 나눴다. '
+     '단계 사이에서 공유하는 상태(담은 과목, 우선순위, 추천 결과)는 `WizardViewModel`에 둔다.')
+h2('3.4 데이터 형식')
+table(['데이터', '형식', '설명'], [
+    ['개설강좌 `res/raw/courses.txt`', '탭으로 나눈 한 줄 = 분반 하나\n(이수구분, 과목번호, 과목명, 분반, 학년, 과정, 학점, 강의시간, 교수, 강의실)', 'UWINS 강의시간 조회 표를 붙여넣은 것. `월3,수1,2` 같은 교시 표기를 `CourseCatalog`가 시각으로 바꾼다 (1교시 = 09:00, 60분)'],
+    ['건물 표 `buildings.txt`', '호관, x, y, 엘리베이터 여부, 다른 건물까지 걷는 시간(초)과 거리(m)', '40개 건물. 엘리베이터는 1·19호관만 확인되어 있고 나머지는 계단으로 계산'],
+    ['지도 `campus_map.txt`', '건물·길·녹지의 점과 선', 'OpenStreetMap 데이터를 앱에 내장. 지도와 최단 경로(다익스트라)에 사용'],
+    ['저장 `timetable.txt` (앱 내부 파일)', '탭으로 나눈 한 줄 = 수업 한 칸(과목명, 강의실, 요일, 시작, 끝)', '정한 시간표를 저장해 앱을 다시 켜도 유지'],
+], [3.8, 6.2, 6.0])
 
 # =====================================================================
-# 4. 사용자 인터페이스 / 핵심 코드
+# 4. 주요 기능 및 UI
 # =====================================================================
-h1('4. 주요 기능, 사용자 인터페이스와 핵심 코드')
-h2('4.1 과목 담기 (MainActivity, CatalogDialog)')
-images([('app_01_empty.png', '① 처음 화면'), ('app_02_catalog.png', '② 개설강좌에서 고르기'),
-        ('app_03_list.png', '③ 담은 분반 목록')], width_cm=5.2)
-bullets(['**개설강좌에서 고르기**: 다중 선택 대화상자(`setMultiChoiceItems`)에서 과목을 체크하면 그 과목의 분반이 모두 후보로 담긴다(②). '
-         '`res/raw/courses.txt`(UWINS 강의시간 조회 표)를 `CourseListImporter`가 읽는다. 칸 순서가 아니라 **생김새**(과목번호 `EN0113` 꼴, 강의시간 `화7A,7B,8A`, 강의실 `7-615`)로 찾아서 빈 칸이 있어도 밀리지 않는다.',
-         '**요약 카드와 목록**: 위쪽 카드가 과목·분반·조합 후보 수를 보여 주고(③), 같은 과목의 분반은 한 묶음으로 보인다. 분반을 누르면 수정, 길게 누르면 삭제하며, 월·수처럼 수업 칸이 여러 개면 "분반 전체 / 이 칸만"을 고른다.'])
-code(lines_between('CourseListImporter.java', 'for (String line : text.split', 'rooms = c;') + ['    }', '    ...'],
-     '개설강좌 한 줄 읽기: CourseListImporter.parse() 중 (칸 위치가 아닌 생김새로 과목번호·강의시간·강의실을 찾음)')
+h1('4. 주요 기능 및 UI')
+h2('4.1 메인 화면: 저장된 시간표, 오늘 카드, 이동 경로')
+images([('01_empty.png', '시간표가 없을 때'), ('10_main_today.png', '오늘 카드와 시간표'), ('11_main_map.png', '아래로 스크롤: 이동 경로')], width_cm=4.9)
+bullets(['시간표가 없으면 앱 아이콘과 "시간표를 만들어 볼까요?"만 보여 주고, 시간표가 있으면 위에서부터 **오늘 카드 → 시간표 → 이동 경로 지도** 순서로 이어진다.',
+         '오늘 요일 열을 연보라로 강조하고, 오늘 수업을 시각순으로 카드에 적는다. 주말이거나 수업이 없으면 "오늘은 수업이 없어요"가 나온다.',
+         '지도는 3단계 결과 화면과 같은 `RouteSection`을 써서 요일 칩을 누르면 그 요일의 경로와 구간별 이동 목록이 바뀐다.'])
+code(method('MainActivity.java', 'private void refresh()'), '핵심 코드 1. MainActivity.refresh: 오늘 카드·시간표·지도를 한 번에 갱신', size=7)
+code(method('TimetableStore.java', 'public static void save(') + [''] + method('TimetableStore.java', 'public static List<Course> load('),
+     '핵심 코드 2. TimetableStore: 정한 시간표를 앱 내부 파일에 저장·복원 (openFileOutput / openFileInput)', size=7)
 
-h2('4.2 수업 추가·수정 (SectionDialog)')
-side_by_side('app_04_edit.png', '수업 수정 대화상자', [
-    '강의실을 `19-502`처럼 적으면 `TextWatcher`가 **입력하는 동안** "19호관 5층 · 엘리베이터 있어요"를 바로 보여 준다.',
-    '호관 칩을 누르면 `7-`이 채워지고, 시작 교시가 끝 교시보다 늦어지지 않게 자동으로 맞춘다.',
-    '같은 시간 분반 중복을 막고, **입력이 틀리면 대화상자를 닫지 않고** 그 칸에 오류를 표시한다.',
-    '과목명은 이미 담은 과목으로 자동완성(`AutoCompleteTextView`)한다.'], width_cm=5.2)
-code(lines_between('SectionDialog.java', '// 입력이 틀리면 대화상자를 닫지 않음', 'Section added = new Section(', max_lines=19),
-     'SectionDialog.show() 중: 확인 버튼에 직접 클릭 리스너를 붙여 검사하고, 틀리면 return 으로 대화상자를 닫지 않음')
+h2('4.2 1단계 과목 담기')
+side_by_side('03_picked.png', '과목 담기 (총 12학점)', [
+    '**학기·학점 표시**: 위쪽에 2026-2학기와 "총 12학점 · 전공 12 · 교양 0 · 과목 4개"를 보여 준다. 학점은 개설강좌 표의 학점 열에서 읽는다.',
+    '**과목 카드**: 누르면 모든 분반이 담기고(보라 테두리 + 체크), 다시 누르면 빠진다. 오른쪽 화살표로 분반을 펼쳐 필요 없는 분반만 뺄 수 있다.',
+    '**검색·탭**: 과목명 검색(`TextWatcher`)과 전공/교양 탭으로 목록을 좁힌다.',
+    '담은 분반이 하나도 안 남으면 과목도 자동으로 빠진다.'], width_cm=5.4)
+images([('04_sections.png', '분반 펼치기'), ('05_liberal.png', '교양 탭')], width_cm=4.9)
+code(method('WizardViewModel.java', 'public void togglePicked(') + [''] + method('WizardViewModel.java', 'public void toggleSection('),
+     '핵심 코드 3. WizardViewModel: 과목과 분반 담기 (picked: 과목번호 → 남긴 분반 번호들)', size=7)
 
-h2('4.3 조건 고르기 (ConditionActivity)')
-images([('app_05_condition.png', '① 조건 고르기'), ('app_06_zero.png', '② 금요일을 쉬면 0개 → 이유 안내')], width_cm=5.2)
-bullets(['**쉬고 싶은 요일**(`CheckBox` 5개)과 **가장 중요한 것 하나**(`RadioGroup`: 동선·공강·늦게 시작)를 고른다. 계단으로 오르는 층 수는 선택 없이 **항상 점수에 들어간다**.',
-         '요일을 누를 때마다 실제로 조합을 만들어 "지금 조건이면 시간표 96개를 만들 수 있어요"를 보여 준다. **0개면 이유를 알려 주고 버튼을 끈다**(②: 자료구조 분반이 모두 금요일에 있음).',
-         '"시간표 N개 비교하기"를 누르면 담은 분반(`sections`), 공강 요일(`freeDays`), 기준(`priority`)을 `Intent.putExtra`로 결과 화면에 넘긴다.'])
-code(lines_between('ConditionActivity.java', 'int count = maker.make(sections, free, 0).size();', 'btnMake.setText("시간표 " + count',
-                   max_lines=10) + [''] +
-     lines_between('ConditionActivity.java', 'intent.putExtra("sections", lines);', 'startActivity(intent);'),
-     'ConditionActivity.updateLive() / 비교하기 버튼: 조합 수를 다시 계산하고, 조건을 Intent 로 넘김')
+h2('4.3 2단계 조건 고르기')
+side_by_side('06_condition.png', '조건 고르기', [
+    '**누른 순서가 우선순위**: "건물 사이를 덜 걷고 싶어요 / 학교에 덜 오고 싶어요 / 아침 수업은 피하고 싶어요" 중 원하는 것부터 누르면 오른쪽 원에 1, 2, 3이 붙는다.',
+    '고른 걸 다시 누르면 빠지고 뒤 순위가 당겨진다. 아래 "내 우선순위" 카드에 지금 순위가 보이고, "다시 고르기"로 처음부터 할 수 있다.',
+    '**부딪히는 조건 안내**: 동선과 공강을 함께 고르면 "날을 줄이면 이동이 늘어요"처럼 한 줄로 알려 준다(`Tradeoff`).'], width_cm=5.4)
+code(lines_between('StepConditionFragment.java', 'card.setOnClickListener', '});'),
+     '핵심 코드 4. StepConditionFragment: 카드를 누른 순서가 우선순위 (ViewModel의 ranking 목록)', size=7)
 
-h2('4.4 추천 결과와 조합 계산 (ResultActivity, ResultFragment, TimetableMaker)')
-images([('app_07_result.png', '① 1위 요약'), ('app_08_grid.png', '② 블록 시간표'), ('app_11_routes.png', '③ 이동 목록')], width_cm=5.0)
-para('결과 화면은 `ViewPager2`의 한 페이지가 조합 하나이고, 위쪽 `TabLayout`의 탭 이름이 순위(1위, 2위…)다. 한 페이지에 요약 카드, 과목 색 블록 시간표(`GridView`), 요일별 동선 지도, 이동 목록이 있다. '
-     '이동 목록은 "19-509 → 7-221 / 230m 걷기 · 2층까지 계단 · 약 5분"처럼 거리, 층 이동 방법, 소요 시간, 앞 수업과의 간격(쉬는 시간 또는 공강)을 보여 준다(③).')
-table(['단계', '동작'], [
-    ['1. 조합 생성', '과목(그룹)마다 분반 하나를 고르며 **재귀**로 내려간다 (`search`). 분반 하나 = 수업 칸 1개 이상'],
-    ['2. 걸러내기·가지치기', '고르는 도중에 `fits()`로 공강 요일에 걸리거나 이미 고른 수업과 겹치면 그 아래는 더 탐색하지 않는다'],
-    ['3. 점수 계산', '완성된 조합마다 하루 수업을 시작 교시 순서로 훑어 이동 시간·등교일·이른 시작·계단 오르는 층을 합산 (낮을수록 좋음)'],
-    ['4. 정렬', '기준(동선·공강·늦게 시작)에 따라 가중치를 3배로 주고 점수 순으로 정렬 → 결과 화면의 1위, 2위…'],
-], [3.4, 12.6])
-code(method('TimetableMaker.java', 'void search(') + [''] + method('TimetableMaker.java', 'boolean fits('),
-     'TimetableMaker.search() / fits(): 재귀 탐색(백트래킹)과 가지치기. 시간 복잡도는 최악 O(B^k) (k=과목 수, B=과목당 분반 수), 이 데이터는 96개')
-code(method('Campus.java', 'double floorMinutes(') + [''] + method('Campus.java', 'double moveMinutes(') + [''] +
-     lines_between('TimetableMaker.java', 'int[] w = WEIGHTS[priority];', '+ stairs * STAIRS_PENALTY'),
-     'Campus.moveMinutes(): 이동 시간 = 층 내려가기 + 건물 사이 걷기 + 층 올라가기 / TimetableMaker.score() 중: 가중치 점수')
-para('개설강좌 데이터(과목 %s개, 분반 %s개, 시간을 따지기 전 조합 %s개)에서 조건을 바꿔 1위를 구한 결과이다(`ReportNumbersTest`가 앱과 같은 코드로 계산).'
-     % (N_COURSE, N_BUNDLE, N_COMBO), after=2)
-table(['조건', '조합 수', '주간 이동', '등교일', '계단 오르기'],
-      ([row('공강 없음 · 동선 / 공강 / 늦게 시작 우선 (모두 같음)', R_NONE)] if SAME_TOP else
-       [row('공강 없음 · 동선 우선', R_NONE), row('공강 없음 · 공강 우선', R_FREE), row('공강 없음 · 늦게 시작', R_LATE)])
-      + [row('화요일 공강 · 동선 우선', R_TUE)],
-      [6.8, 1.8, 3.0, 1.9, 2.5], align_center_cols=(1, 2, 3, 4))
-para('계단으로 오르는 층은 선택 없이 항상 층당 2점으로 점수에 들어간다. '
-     + ('그 결과 이 개설강좌에서는 동선·공강·늦게 시작 세 기준 모두 **같은 시간표**가 1위가 된다(주간 이동 %sm, 등교 %s일, 계단 %s층).'
-        % (R_NONE['dist'], R_NONE['days'], R_NONE['stairs'])
-        if SAME_TOP else '기준에 따라 1위가 달라진다.'))
+h2('4.4 3단계 결과: 추천 3개와 이동 경로')
+images([('07_result.png', '추천 1 (내 우선순위대로)'), ('08_result_lunch.png', '추천 2 (점심 확보)'), ('09_map.png', '요일별 이동 경로')], width_cm=4.9)
+bullets(['**추천 1**은 내 우선순위 그대로, **추천 2**는 점심 확보(수업 있는 날 11~14시에 연속 60분 이상 빈 시간)를 먼저 보고 그다음 내 순위, **추천 3**은 우주공강(하루 안 수업 사이 빈 시간) 줄이기를 먼저 보고 그다음 내 순위로 거른다. 뽑힌 조합은 다음 추천에서 빠져 서로 다른 시간표 3개가 나온다.',
+         '위쪽에 내 우선순위, 한 줄 요약(등교 일수 · 건물 이동 분 · 오전 수업 시간)을 보여 준다.',
+         '아래로 스크롤하면 요일 칩, 캠퍼스 지도, 구간별 이동 목록이 나온다. 지도는 두 손가락 확대·이동이 되고 "경로 확대/전체 보기" 버튼이 있다.'])
+code(method('TimetableMaker.java', 'private static Candidate pick(', max_lines=26),
+     '핵심 코드 5. TimetableMaker.pick: 기준을 앞에서부터 적용해 거른 뒤, 남은 것 중 가장 좋은 하나', size=7)
+code(method('TimetableMaker.java', 'private static void search(') + [''] + method('TimetableMaker.java', 'public static List<Candidate> recommend(', max_lines=16),
+     '핵심 코드 6. 조합 만들기(겹치면 건너뜀)와 추천 1·2·3 뽑기', size=7)
 
-h2('4.5 동선 지도 (RouteMapView, CampusMap)')
-images([('app_09_map_route.png', '① 그날 경로 확대 (19호관 → 7호관)'), ('app_10_map_whole.png', '② 전체 보기 (학교 전체)')], width_cm=7.2)
-bullets(['**지도 데이터**: 학교 경계 안의 건물·길·운동장·녹지는 OpenStreetMap, 건물 사이 보행 길은 울산대 캠퍼스 길찾기의 길 데이터를 쓴다. `tools/gen_buildings.js`가 `res/raw/campus_map.txt`로 만든다.',
-         '**그리는 순서**: 커스텀 `View`의 `Canvas`에 녹지 → 길(회색 테두리 + 흰 선) → 건물 → 호관 번호 → 이동 선 순서로 그려 **길이 건물 위로 지나가지 않게** 했다. 이동 선은 `CampusMap.route()`가 다익스트라로 찾은 실제 길을 따라간다.',
-         '**조작**: 처음에는 그날 가는 건물이 크게 보이게 확대하고, 오른쪽 위 버튼으로 "전체 보기 / 경로 확대"를 오간다. 두 손가락 확대·축소, 한 손가락 이동, 두 번 탭한 채 위아래로 끌어 확대·축소(`ScaleGestureDetector`)가 된다.'])
-code(lines_between('RouteMapView.java', '// 1) 바탕 지도', '// 호관 번호', max_lines=17) + [''] +
-     lines_between('RouteMapView.java', 'scaler = new ScaleGestureDetector', 'scaler.setQuickScaleEnabled', max_lines=14),
-     'RouteMapView.onDraw() 중: 그리는 순서 / 생성자 중: 확대·축소 제스처')
+h2('4.5 이동 시간 계산')
+para('연강 사이 이동 시간은 **같은 건물이면 층 이동만**, **다른 건물이면 (내 층 → 1층) + 건물 사이 걷기 + (1층 → 다음 층)** 으로 계산한다. '
+     '층은 강의실 번호에서 읽는다(7-615 → 7호관 6층). 층 이동은 계단 1층당 0.5분, 엘리베이터가 있는 건물은 1.5분으로 계단과 비교해 빠른 쪽을 쓴다. '
+     '건물 사이 걷는 시간은 캠퍼스 보행로로 미리 계산해 둔 표를 쓴다.')
+code(method('Campus.java', 'public double minutes(', max_lines=14) + [''] + method('Campus.java', 'private double floorMinutes('),
+     '핵심 코드 7. Campus.minutes: 걷기 + 층 이동 시간', size=7)
 
-h2('4.6 배운 교과내용 활용')
-table(['강의 내용', '사용한 기술', '적용 위치', '구현 방법'], [
-    ['2장 기본 위젯·이벤트', 'EditText, TextWatcher, OnClickListener, Toast', '강의실 입력(SectionDialog), 모든 버튼', '`addTextChangedListener`의 `afterTextChanged()`에서 층·엘리베이터 문장을 바꾸고, 버튼마다 `OnClickListener` 연결'],
-    ['3장 레이아웃', 'LinearLayout(weight), FrameLayout, ScrollView', '모든 화면 (`res/layout`)', '카드·버튼 줄은 `LinearLayout`(weight), 목록 위에 "수업 추가" 버튼이 떠 있는 부분은 `FrameLayout`, 조건 화면·대화상자는 `ScrollView`'],
-    ['5장 컴파운드 버튼', 'CheckBox, RadioGroup', '조건 고르기, 요일 선택', '`OnCheckedChangeListener`로 요일을 누를 때마다 조합 수 재계산, `RadioGroup`으로 기준 하나 선택'],
-    ['6장 액티비티와 인텐트', 'Intent, putExtra, getStringArrayExtra', '화면 3개 이동', '분반을 한 줄 문자열 배열로 바꿔 `putExtra`로 넘기고 결과 화면에서 다시 `Section`으로 복원, "과목 고치기"는 `FLAG_ACTIVITY_CLEAR_TOP`'],
-    ['7장 메뉴', 'PopupMenu, res/menu', '과목 담기 화면의 ⋮ 버튼', '`menu_main.xml`을 `getMenuInflater().inflate()`로 채우고 `getItemId()`로 항목 구분'],
-    ['8장 리소스', 'string-array, selector, drawable, raw', '`res/values`, `drawable`, `raw`', '건물 표·과목 색은 `arrays.xml`, 선택 상태 모양은 `selector`, 카드·입력칸 모양은 `drawable`, 지도·개설강좌는 `raw` 파일'],
-    ['9장 대화상자', 'AlertDialog(Material), setView, 다중 선택', '수업 추가·수정, 개설강좌 고르기, 삭제 확인', '`View.inflate()`로 만든 레이아웃을 `setView()`에 넣고, 확인 버튼은 직접 리스너로 연결해 검사'],
-    ['10장 어댑터 뷰', 'ListView·GridView + BaseAdapter, Spinner, AutoCompleteTextView', '분반 목록, 블록 시간표, 교시·과목명 입력', '`SectionAdapter`(과목별 묶음 표시), `CellAdapter`(5열×10행 격자), 교시 `Spinner`, 과목명 자동완성'],
-    ['10장 프래그먼트·뷰페이저', 'Fragment, ViewPager2, TabLayout', '추천 결과 화면', '조합 하나 = `ResultFragment` 한 장(`FragmentStateAdapter`), `TabLayoutMediator`로 탭 이름을 순위로 연결'],
+h2('4.6 수업에서 배운 내용 활용')
+table(['강의 내용', '사용한 기술', '적용한 곳', '구현 방법'], [
+    ['2장 기본 위젯과 이벤트', 'EditText + TextWatcher, OnClickListener, Toast', '과목 검색, 모든 버튼·카드, 안내 문구', '`addTextChangedListener`로 입력할 때마다 목록을 걸러 보여 주고, 다음으로 못 가는 경우 `Toast`로 안내'],
+    ['3장 레이아웃', 'LinearLayout(weight), FrameLayout, ScrollView', '모든 화면, 시간표 격자', '시간표 열은 `layout_weight`를 분 수로 주어 수업 길이와 위치를 정하고, 결과·메인은 `ScrollView`로 길게 이어 붙임'],
+    ['6장 액티비티와 인텐트', 'Intent, putExtra, 결과 받기(Activity Result API)', '메인 ↔ 마법사', '`launch(Intent)`로 마법사를 열고, 끝날 때 `setResult` + `putExtra`로 정한 수업 목록을 메인에 돌려줌'],
+    ['8장 리소스', 'string·string-array, selector, color state list, style', '`res/` 전체', '탭·카드 모양은 `activated` 상태 selector, 글자색은 color state list, 탭 모양은 `CategoryTab` style, 문구는 `strings.xml`'],
+    ['10장 어댑터 뷰·프래그먼트', 'ListView + BaseAdapter(행 2종류), Fragment', '과목 목록, 마법사 3단계', '`SubjectAdapter`가 과목 행과 분반 행 두 종류를 한 `ListView`에 보여 주고, 3단계는 `Fragment`를 갈아 끼움'],
+    ['11장 파일', '내부 저장소 파일(openFileInput / openFileOutput)', '정한 시간표 저장', '`TimetableStore`가 한 줄에 수업 하나씩 `timetable.txt`에 적고 앱을 켤 때 읽음'],
 ], [2.7, 3.6, 3.4, 6.3], size=8)
-para('수업 밖에서 추가로 쓴 기술: **커스텀 View + Canvas**(지도 그리기), **ScaleGestureDetector**(확대·축소 제스처), **Material Components**(버튼·탭·대화상자), '
+para('수업 밖에서 추가로 쓴 기술: **ViewModel**(단계 사이 상태 공유), **커스텀 View + Canvas**(지도 그리기, `RouteMapView`), **ScaleGestureDetector**(확대·축소 제스처), '
      '**다익스트라 최단 경로**(`CampusMap.route`).')
 
 # =====================================================================
@@ -611,35 +569,27 @@ para('수업 밖에서 추가로 쓴 기술: **커스텀 View + Canvas**(지도 
 # =====================================================================
 h1('5. 프로젝트 진행 후기')
 h2('5.1 사용한 AI 도구와 진행 방식')
-para('AI 도구는 **Claude Code**(Anthropic의 Claude)를 사용했다. 진행 방식은 **계획 → 모르는 부분 질문 → AI의 설명 → 이해한 뒤 구현·수정**이다. '
-     '먼저 앱의 목적과 3단계 화면을 직접 정하고, 구현하다 막히거나 몰랐던 부분(안드로이드 리소스, 화면 간 데이터 전달, 지도 데이터 등)을 질문해 설명을 받았다. '
-     'AI가 제안한 방법이 수업 내용이나 앱의 목적에 맞지 않으면 다시 질문하거나 방향을 바꿨다.')
+para('AI 도구는 **Claude Code**(Anthropic의 Claude)를 사용했다. 앱의 목적과 3단계 화면 흐름은 내가 정하고, 구현하다 필요한 기능이나 막힌 부분을 말하면 AI가 선택지를 제안하거나 코드를 작성했다. '
+     '마음에 들지 않는 부분은 다시 요청해서 고쳤다.')
 h2('5.2 AI 활용 사례')
-table(['기능·문제', '나의 질문', 'AI의 답변·제안', '반영한 것'], [
-    ['화면 간 분반 전달', '분반 목록(ArrayList)을 다음 화면으로 넘기려면?', '`Serializable`을 구현해 넘기는 방법 제안', '`putExtra(String[])`로 넘기는 방법을 다시 질문 → 분반을 한 줄 문자열로 바꿔 넘김(`Section.toLines`)'],
-    ['시간표 칸 모양', '칸 높이를 45dp로 했더니 납작하고 교시 글자가 잘리는 이유는?', '고정 높이 때문이며 dp로 계산해 어댑터에서 지정하라고 설명', '칸 높이를 계산해서 지정, GridView는 `FullGridView`로 전체 높이를 펼침'],
-    ['drawable XML이 많음', 'drawable 폴더에 XML이 왜 이렇게 많은가?', '안드로이드는 모양·선택 상태·아이콘을 리소스 파일로 정의해 재사용한다고 설명', '안 쓰는 아이콘 4개 삭제, 색만 다른 아이콘은 `tint`로 통합'],
-    ['이동 시간 데이터', '울산대 캠퍼스 길찾기 사이트의 데이터와 최소 시간은 어떻게 쓰나?', '사이트에 API가 없고 데이터가 JS 파일에 들어 있음을 확인, 최소 시간 계산식(계단 가중치 등) 분석', '같은 계산식으로 건물 사이 시간 표를 만드는 `gen_buildings.js` 작성, 앱에는 계산된 값을 내장'],
-    ['에타 링크 불러오기', '에브리타임 링크로 불러오기가 안 됨', '서버는 정상이고 공유 링크가 `/app/` 형태라 인식하지 못한 것이 원인이라고 설명', '고친 뒤, 마법사는 분반 **후보**가 필요한데 에타 시간표는 분반 하나라 후보가 안 되어 불러오기(엑셀·이미지·링크)를 빼고 개설강좌 고르기로 일원화'],
-    ['지도가 작고 겹침', '지도가 작고 길이 건물과 겹쳐 보임', '길을 먼저, 건물을 나중에 그리고 OpenStreetMap 데이터와 확대 제스처를 추가하라고 제안', '그리는 순서 변경, 건물·녹지 추가, "전체 보기" 버튼'],
-    ['MainActivity가 큼', 'MainActivity가 왜 이렇게 길어졌는가?', '기능을 붙이다 쌓였다고 설명, 패키지와 대화상자 분리 제안', '`model`/`ui` 패키지 분리, 대화상자 3개 클래스로 분리(611줄 → 201줄)'],
-], [2.4, 4.0, 4.8, 4.8], size=8)
+table(['기능·문제', '나의 요청', 'AI의 답변·제안', '반영한 것'], [
+    ['추천 2·3 만들기', '점심 시간 확보와 우주공강 줄이기를 추천 2, 3번째에 넣고 싶다', '우선순위 앞/뒤, 2단계에 노출할지, "수업 있는 날 기준"인지 선택지를 물어봄', '점심/공강을 먼저 보고 내 순위는 그다음, 2단계 카드에는 넣지 않고 수업 있는 날 기준으로 구현 (`TimetableMaker`의 LUNCH, GAP)'],
+    ['학점·교양 데이터', '수업 데이터에 학점을 넣고, 담은 과목에 표시하고, 총 학점도 보여 달라', '`Section.credits` 추가, 교양 데이터를 붙이고 전공/교양 탭으로 분리 제안', '과목 카드에 학점, 위쪽에 총·전공·교양 학점 표시'],
+    ['결과 화면 정리', '추천 밑에 이상한 설명은 필요 없다, 작은 글씨 설명을 넣지 말라, 추천 1~3 버튼을 개선해 달라', '설명 줄을 지우고 탭을 "추천 N + 이름" 큰 카드로 바꿈', '작은 회색 설명 없이 큰 탭과 한 줄 요약만 남김'],
+    ['코드 리뷰', '과제 조건에 맞는지, 하드코딩과 재사용 가능한 함수가 있는지 리뷰해 달라', '화면을 돌리면 시간표가 사라지는 문제, 저장이 안 되는 문제, 안 쓰는 리소스, 순서에 기대는 코드를 지적', '세로 고정 + 파일 저장(`TimetableStore`), 안 쓰는 drawable·색 리소스 25개와 안 쓰는 스타일 삭제, 요약과 목록의 반올림 통일'],
+    ['메인 화면', '메인 액티비티가 휑하다', '오늘 카드, 주간 요약, 블록 상세, 메뉴 등 후보를 제시하고 선택하게 함', '오늘 카드·앱 제목·이동 경로 지도를 선택. 지도 코드는 `RouteSection`으로 모아 3단계와 공유'],
+], [2.3, 4.0, 4.8, 4.9], size=8)
 h2('5.3 AI와 나의 역할, 검증')
 table(['구분', '내용'], [
-    ['AI의 역할', '구현 방법 설명, 코드 초안 작성·수정, 데이터 변환 스크립트와 단위 테스트 작성, 코드 리뷰'],
-    ['나의 역할', '주제·기능·화면 정하기, 모르는 부분 질문, 설명을 읽고 이해하기, 방향 결정(불러오기 기능 제거, 엘리베이터 건물 1·19·43호관 확인, 개설강좌 표 입력), 앱 실행 확인'],
-    ['코드 검증', '① 단위 테스트 16개(조합·이동 시간·지도 경로·개설강좌 읽기) 통과 ② 에뮬레이터에서 개설강좌 → 조건 → 결과 → 지도 전체 흐름을 직접 실행 ③ 별도 AI 세션에 코드 리뷰를 받아 크래시 가능성·삭제 범위 문제를 고침 ④ 이동 시간을 길찾기 사이트의 계산식과 맞춰 확인'],
-    ['AI 참여 단계', '기획: 내가 주도, AI는 기존 앱 조사 보조  /  설계·구현: AI와 함께  /  테스트: AI가 작성, 내가 실행  /  보고서: AI 초안, 내가 확인'],
+    ['AI의 역할', '구현 방법 제안, 코드 작성·수정, 단위 테스트 작성, 코드 리뷰, 문서 초안'],
+    ['나의 역할', '주제·기능·화면 흐름 정하기, 선택지 고르기, 마음에 들지 않는 UI 다시 요청하기, 앱을 직접 실행해 확인'],
+    ['코드 검증', '① 단위 테스트 31개(조합·거르기·이동 시간·개설강좌 읽기·저장·ViewModel) 통과 ② 에뮬레이터에서 과목 담기 → 조건 → 결과 → 메인 → 앱 재실행 흐름을 실행 ③ Lint 검사 통과'],
 ], [3.0, 13.0])
 h2('5.4 한계와 개선 방향')
-bullets(['**저장 기능 없음**: 앱을 완전히 끄면 담은 분반이 사라진다(화면 회전 시에는 유지). `SharedPreferences`에 저장하면 개선할 수 있다.',
-         '**개설강좌는 직접 갱신**: 후보 분반은 UWINS 표를 붙여넣은 `courses.txt`(2학년 컴퓨터공학트랙 전공 6과목, 13개 분반)에서 온다. 에브리타임 전체 강의 목록은 로그인이 필요한 비공개 화면이라 쓰지 않았다.',
-         '**필수·선택 구분 없음**: 담은 과목은 모두 시간표에 넣는다. "선택 과목 중 몇 개만" 같은 조건은 지원하지 않는다.',
-         '**이동 시간의 한계**: 오르막 경사와 건물 출입구 위치는 반영하지 못했다(길 데이터에 경사 정보가 없음). 엘리베이터는 1·19·43호관만 있음으로 처리한다.',
-         '**계산량**: 조합을 모두 만들어 정렬하므로 과목·분반이 매우 많아지면 느려진다. 상위 K개만 유지하는 방식으로 개선할 수 있다.'])
-h2('5.5 실행 방법')
-bullets(['압축을 풀고 Android Studio에서 `CampusWizard` 폴더를 연다(Open). Gradle 동기화가 끝나면 Android 15(API 35) 이상 기기나 에뮬레이터에서 Run(▶)을 누른다.',
-         '처음 화면에서 "개설강좌에서 고르기"로 과목을 모두 체크하거나 "샘플 시간표로 체험하기"를 누르면 바로 모든 기능을 볼 수 있다. 단위 테스트는 `gradlew testDebugUnitTest`.'])
+bullets(['**개설강좌는 직접 갱신**: 후보 과목은 UWINS 표를 붙여넣은 `courses.txt`(전공 8과목, 교양 11과목, 분반 27개)에서 온다. 학기가 바뀌면 이 파일만 새 표로 바꾸면 된다.',
+         '**이동 시간의 한계**: 오르막 경사와 건물 출입구 위치는 반영하지 못했다. 엘리베이터는 1·19호관만 확인되어 있고 나머지 건물은 계단으로 계산한다.',
+         '**계산량**: 조합을 20000개까지만 만들어서, 과목과 분반이 아주 많아지면 뒤쪽 조합은 보지 못한다.'])
+
 
 doc.save(OUT)
 print('saved', OUT)

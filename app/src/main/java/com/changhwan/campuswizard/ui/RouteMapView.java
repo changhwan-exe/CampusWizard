@@ -282,7 +282,7 @@ public class RouteMapView extends View {
         paint.setTextAlign(Paint.Align.LEFT);
         paint.setTextSize(8.5f * d);
         paint.setColor(getContext().getColor(R.color.sub));
-        canvas.drawText("© OpenStreetMap", 8 * d, h - 8 * d, paint);
+        canvas.drawText(getContext().getString(R.string.map_credit), 8 * d, h - 8 * d, paint);
         paint.setTextAlign(Paint.Align.CENTER);
 
         if (today.isEmpty()) {
