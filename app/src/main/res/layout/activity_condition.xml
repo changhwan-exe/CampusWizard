@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg"
     android:orientation="vertical"
-    tools:context=".ConditionActivity">
+    tools:context=".ui.ConditionActivity">
 
     <!-- 위쪽 바: 뒤로가기 + 진행 단계 -->
     <LinearLayout
@@ -172,53 +172,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 카드 2: 계단 피하기 (Switch) - 엘리베이터 없는 건물의 높은 층을 뒤로 / 카드 아무 곳이나 눌러도 켜지고 꺼짐 -->
-            <LinearLayout
-                android:id="@+id/layoutHigh"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card"
-                android:foreground="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="20dp">
-
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_icon_soft"
-                    android:contentDescription="@null"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_stairs" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        style="@style/Text.CardTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="계단 오르기 피하기" />
-
-                    <TextView
-                        style="@style/Text.Desc"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="엘리베이터 없는 건물의 높은 층은 뒤로" />
-                </LinearLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/swHigh"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
-
-            <!-- 카드 3: 우선순위 (RadioGroup) -->
+            <!-- 카드 2: 우선순위 (RadioGroup) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

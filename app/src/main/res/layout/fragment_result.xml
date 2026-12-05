@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:clipToPadding="false"
     android:paddingBottom="20dp"
-    tools:context=".ResultFragment">
+    tools:context=".ui.ResultFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -141,26 +141,6 @@
                         android:text="계단 오르기" />
                 </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvRush"
-                        style="@style/Text.StatValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="0곳" />
-
-                    <TextView
-                        style="@style/Text.StatLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="빠듯한 이동" />
-                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
@@ -197,7 +177,7 @@
                     android:orientation="vertical" />
 
                 <!-- 요일 × 교시 격자 (같은 분반 칸은 하나의 블록처럼 이어짐) -->
-                <com.changhwan.campuswizard.FullGridView
+                <com.changhwan.campuswizard.ui.FullGridView
                     android:id="@+id/gvTimetable"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -282,10 +262,10 @@
                     android:text="금" />
             </RadioGroup>
 
-            <com.changhwan.campuswizard.RouteMapView
+            <com.changhwan.campuswizard.ui.RouteMapView
                 android:id="@+id/mapRoute"
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
+                android:layout_height="380dp"
                 android:layout_marginTop="14dp" />
 
             <!-- 구간별 이동 정보 (코드에서 item_route 를 붙임) -->

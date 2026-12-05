@@ -39,7 +39,6 @@ dependencies {
     implementation(libs.constraintlayout)
     implementation(libs.material)
     implementation(libs.viewpager2)
-    implementation(libs.mlkit.text.korean)   // 시간표 캡처 이미지 글자 인식 (기기 안에서 동작)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

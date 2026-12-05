@@ -1,6 +1,6 @@
-# 보고서용 그림: 화면 흐름도, 클래스 구조도 (PIL 로 그림)
+# 보고서용 그림: 화면 흐름도, 패키지·클래스 구조도 (PIL 로 그림)
 # 실행: python 보고서/작업파일/make_diagrams.py  -> 보고서/작업파일/img/flow.png, classes.png
-# 보고서에는 본문 폭(17cm)으로 들어가므로 가로 1840px 기준, 글자는 28px 이상(인쇄 약 6pt 이상)
+# 보고서 본문 폭(16cm)에 맞춰 가로 1840px 기준, 글자는 28px 이상(인쇄 약 6pt 이상)
 import math
 import os
 
@@ -10,154 +10,123 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IMG = os.path.join(HERE, 'img')
 FONT = r'C:\Windows\Fonts\malgun.ttf'
 FONT_B = r'C:\Windows\Fonts\malgunbd.ttf'
-MONO = r'C:\Windows\Fonts\consola.ttf'
 
-PRIMARY = (91, 76, 240)
-SOFT = (239, 237, 255)
-INK = (25, 31, 40)
-SUB = (90, 98, 110)
-LINE = (190, 196, 206)
-GOOD = (14, 140, 100)
-ORANGE = (190, 110, 0)
+GREEN = (0, 166, 99)
+DARK = (0, 122, 74)
+SOFT = (234, 246, 239)
+INK = (26, 26, 26)
+SUB = (90, 104, 96)
+LINE = (184, 196, 189)
+BLUE_SOFT = (232, 240, 252)
+BLUE = (52, 104, 190)
 
 
 def font(size, bold=False):
     return ImageFont.truetype(FONT_B if bold else FONT, size)
 
 
-def mono(size):
-    return ImageFont.truetype(MONO, size)
-
-
-def arrow(d, x1, y1, x2, y2, color=INK, width=4, dashed=False):
-    if dashed:
-        n = max(2, int(math.hypot(x2 - x1, y2 - y1) / 20))
-        for i in range(0, n, 2):
-            a, b = i / n, min(1, (i + 1) / n)
-            d.line([x1 + (x2 - x1) * a, y1 + (y2 - y1) * a, x1 + (x2 - x1) * b, y1 + (y2 - y1) * b],
-                   fill=color, width=width)
-    else:
-        d.line([x1, y1, x2, y2], fill=color, width=width)
+def arrow(d, x1, y1, x2, y2, color=INK, width=5):
+    d.line([x1, y1, x2, y2], fill=color, width=width)
     ang = math.atan2(y2 - y1, x2 - x1)
-    L = 24
+    L = 26
     p1 = (x2 - L * math.cos(ang - 0.45), y2 - L * math.sin(ang - 0.45))
     p2 = (x2 - L * math.cos(ang + 0.45), y2 - L * math.sin(ang + 0.45))
     d.polygon([(x2, y2), p1, p2], fill=color)
 
 
+def center(d, cx, y, text, f, fill=INK):
+    w = d.textlength(text, font=f)
+    d.text((cx - w / 2, y), text, font=f, fill=fill)
+
+
+def box(d, x, y, w, h, title, lines, fill=SOFT, outline=GREEN, title_color=DARK):
+    d.rounded_rectangle([x, y, x + w, y + h], radius=22, fill=fill, outline=outline, width=5)
+    center(d, x + w / 2, y + 18, title, font(36, True), title_color)
+    for i, ln in enumerate(lines):
+        center(d, x + w / 2, y + 74 + i * 42, ln, font(29), INK)
+
+
 def flow():
-    W, H = 1840, 850
+    W, H = 1840, 760
     im = Image.new('RGB', (W, H), 'white')
     d = ImageDraw.Draw(im)
-
-    # 가운데 화면 3개
-    bw, bh, y = 400, 260, 330
-    xs = [350, 880, 1410]
-    screens = [('① 과목 담기', ['MainActivity', 'ListView 분반 목록', '요약 카드']),
-               ('② 조건 고르기', ['ConditionActivity', 'CheckBox · Switch', 'RadioGroup']),
-               ('③ 추천 결과', ['ResultActivity', 'ViewPager2 + 순위 탭', 'GridView · 동선 지도'])]
-    for x, (title, lines) in zip(xs, screens):
-        d.rounded_rectangle([x, y, x + bw, y + bh], radius=24, fill=SOFT, outline=PRIMARY, width=5)
-        d.text((x + bw / 2, y + 42), title, font=font(38, True), fill=PRIMARY, anchor='mm')
-        for i, ln in enumerate(lines):
-            d.text((x + bw / 2, y + 108 + i * 50), ln, font=font(30), fill=INK, anchor='mm')
-
-    # 앞으로: Intent (A, B 는 본문 표에서 설명)
-    for k in range(2):
-        x1, x2 = xs[k] + bw, xs[k + 1]
-        arrow(d, x1 + 4, y + 110, x2 - 4, y + 110, PRIMARY, 6)
-        d.text(((x1 + x2) / 2, y + 70), 'Intent', font=font(28, True), fill=PRIMARY, anchor='mm')
-        d.text(((x1 + x2) / 2, y + 150), '(%s)' % 'AB'[k], font=font(28, True), fill=PRIMARY, anchor='mm')
-
-    # ③ -> ② 조건 바꾸기
-    arrow(d, xs[2] - 4, y + 215, xs[1] + bw + 4, y + 215, SUB, 4)
-    d.text(((xs[1] + bw + xs[2]) / 2, y + 245), 'finish()', font=mono(26), fill=SUB, anchor='mm')
-
-    # 아래: 돌아가기
-    yb = y + bh + 70
-    d.line([xs[1] + bw / 2, y + bh, xs[1] + bw / 2, yb], fill=SUB, width=4)
-    d.line([xs[1] + bw / 2, yb, xs[0] + bw / 2 + 70, yb], fill=SUB, width=4)
-    arrow(d, xs[0] + bw / 2 + 70, yb, xs[0] + bw / 2 + 70, y + bh + 6, SUB, 4)
-    d.text(((xs[0] + xs[1] + bw) / 2 + 40, yb + 32), '뒤로: finish()', font=font(28), fill=SUB, anchor='mm')
-    yb2 = yb + 110
-    d.line([xs[2] + bw / 2, y + bh, xs[2] + bw / 2, yb2], fill=SUB, width=4)
-    d.line([xs[2] + bw / 2, yb2, xs[0] + bw / 2 - 70, yb2], fill=SUB, width=4)
-    arrow(d, xs[0] + bw / 2 - 70, yb2, xs[0] + bw / 2 - 70, y + bh + 6, SUB, 4)
-    d.text(((xs[0] + xs[2] + bw) / 2, yb2 + 34), '과목 고치기: FLAG_ACTIVITY_CLEAR_TOP (담아 둔 분반 유지)',
-           font=font(28), fill=SUB, anchor='mm')
-
-    # 왼쪽: ① 위에 뜨는 대화상자 / 메뉴
-    items = ['분반 추가·수정', '불러오기 고르기', '더보기 메뉴']
-    for i, t in enumerate(items):
-        by = 300 + i * 115
-        d.rounded_rectangle([20, by, 290, by + 90], radius=18, fill='white', outline=LINE, width=4)
-        d.text((155, by + 45), t, font=font(29, True), fill=INK, anchor='mm')
-        arrow(d, xs[0] - 2, by + 45, 294, by + 45, SUB, 4, dashed=True)
-
-    # 위: 불러오기 3가지
-    sx, sy = 350, 60
-    d.rounded_rectangle([sx, sy, sx + 930, sy + 170], radius=20, fill=(248, 248, 250), outline=LINE, width=4)
-    d.text((sx + 465, sy + 50), '시간표 불러오기 → 목록에 합치기', font=font(32, True), fill=INK, anchor='mm')
-    d.text((sx + 465, sy + 115), 'UWIN 엑셀 · 캡처 이미지 · 에타 링크', font=font(30), fill=SUB, anchor='mm')
-    arrow(d, sx + 200, sy + 170, sx + 200, y - 4, SUB, 4, dashed=True)
-
-    # 범례
-    d.text((W - 30, 120), '실선 = 화면 이동', font=font(28), fill=SUB, anchor='rm')
-    d.text((W - 30, 165), '점선 = 같은 화면 위의', font=font(28), fill=SUB, anchor='rm')
-    d.text((W - 30, 205), '대화상자 · 메뉴', font=font(28), fill=SUB, anchor='rm')
+    bw, bh, y = 400, 230, 150
+    xs = [30, 720, 1410]
+    screens = [('① 과목 담기', ['MainActivity', '분반 목록 · 요약 카드']),
+               ('② 조건 고르기', ['ConditionActivity', '공강 요일 · 우선순위']),
+               ('③ 추천 결과', ['ResultActivity', '순위 탭 · 시간표 · 동선 지도'])]
+    for x, (t, ls) in zip(xs, screens):
+        box(d, x, y, bw, bh, t, ls)
+    # 앞으로 (Intent)
+    for i, label in enumerate(['조건 고르러 가기', '시간표 N개 비교하기']):
+        x1, x2 = xs[i] + bw, xs[i + 1]
+        arrow(d, x1 + 6, y + 80, x2 - 6, y + 80, GREEN)
+        center(d, (x1 + x2) / 2, y + 36, label, font(28, True), DARK)
+        center(d, (x1 + x2) / 2, y + 100, 'Intent putExtra', font(26), SUB)
+    # 되돌아가기
+    for i, label in enumerate(['뒤로', '조건 바꾸기 / 과목 고치기']):
+        x1, x2 = xs[i + 1], xs[i] + bw
+        arrow(d, x1 - 6, y + 175, x2 + 6, y + 175, LINE)
+        center(d, (x1 + x2) / 2, y + 185, label, font(26), SUB)
+    # 화면 아래 구성 요소
+    parts = [(xs[0], ['수업 추가·수정 대화상자', '개설강좌 고르기 대화상자', '삭제·초기화 확인']),
+             (xs[1], ['쉬고 싶은 요일 선택', '우선순위 3가지', '만들 수 있는 조합 수(실시간)']),
+             (xs[2], ['ViewPager2: 조합 하나 = 한 페이지', 'GridView 블록 시간표', 'RouteMapView 동선 지도'])]
+    for x, ls in parts:
+        arrow(d, x + bw / 2, y + bh + 6, x + bw / 2, y + bh + 70, LINE, 4)
+        d.rounded_rectangle([x - 30, y + bh + 80, x + bw + 30, y + bh + 340], radius=18, fill='white', outline=LINE, width=3)
+        for i, ln in enumerate(ls):
+            center(d, x + bw / 2, y + bh + 106 + i * 56, ln, font(27), INK)
+    center(d, W / 2, 40, '앱 실행 과정: 3단계 화면 (위쪽 진행 바가 지금 몇 단계인지 보여 줌)', font(34, True), DARK)
     im.save(os.path.join(IMG, 'flow.png'))
 
 
 def classes():
-    W, H = 1840, 1080
+    W, H = 1840, 1000
     im = Image.new('RGB', (W, H), 'white')
     d = ImageDraw.Draw(im)
-
-    kinds = {'act': (SOFT, PRIMARY, '화면'), 'logic': ((227, 248, 239), GOOD, '계산'),
-             'view': ((255, 244, 230), ORANGE, '화면 부품'), 'imp': ((245, 245, 248), SUB, '불러오기')}
-
-    def cbox(x, y, w, title, lines, kind):
-        fill, edge, tag = kinds[kind]
-        h = 78 + 42 * len(lines)
-        d.rounded_rectangle([x, y, x + w, y + h], radius=20, fill=fill, outline=edge, width=5)
-        d.text((x + 22, y + 14), title, font=font(34, True), fill=edge)
-        d.text((x + w - 20, y + 34), '[' + tag + ']', font=font(26, True), fill=edge, anchor='rm')
-        for i, ln in enumerate(lines):
-            d.text((x + 22, y + 70 + i * 42), ln, font=font(28), fill=INK)
-        return (x, y, w, h)
-
-    a1 = cbox(20, 30, 580, 'MainActivity', ['분반 목록, 추가·수정 대화상자', '불러오기 3가지'], 'act')
-    a2 = cbox(630, 30, 580, 'ConditionActivity', ['공강 요일 · 계단 · 우선순위', '실시간 조합 수'], 'act')
-    a3 = cbox(1240, 30, 580, 'ResultActivity', ['순위 탭 (ViewPager2)', '→ ResultFragment 한 페이지'], 'act')
-
-    v2 = cbox(20, 380, 580, '불러오기', ['Importer · UwinImporter', 'TimetableOcr', 'EverytimeImporter'], 'imp')
-    l1 = cbox(630, 380, 580, 'TimetableMaker', ['search · fits : 재귀 + 가지치기', 'score : 점수 계산', 'emptyReason : 0개 이유'], 'logic')
-    v1 = cbox(1240, 380, 580, '어댑터 · 뷰', ['SectionAdapter (ListView)', 'CellAdapter (GridView)', 'RouteMapView (Canvas)'], 'view')
-
-    l3 = cbox(250, 770, 620, 'Section / Combination', ['수업 한 칸 · 분반 묶음', '조합 하나 + 점수'], 'logic')
-    l2 = cbox(970, 770, 620, 'Campus', ['건물 좌표 · 엘리베이터', '이동 시간 · 빠듯한 이동'], 'logic')
-
-    def bot(b, dx=0):
-        return (b[0] + b[2] / 2 + dx, b[1] + b[3])
-
-    def top(b, dx=0):
-        return (b[0] + b[2] / 2 + dx, b[1])
-
-    for a, b in [(a1, a2), (a2, a3)]:
-        arrow(d, a[0] + a[2] + 2, a[1] + 70, b[0] - 2, b[1] + 70, PRIMARY, 6)
-    arrow(d, *bot(a1), *top(v2), SUB, 4, dashed=True)
-    arrow(d, *bot(a2), *top(l1), SUB, 4)
-    arrow(d, *bot(a3, -200), *top(l1, 200), SUB, 4)
-    arrow(d, *bot(a3), *top(v1), SUB, 4, dashed=True)
-    arrow(d, *bot(l1, -150), *top(l3, 150), SUB, 4)
-    arrow(d, *bot(l1, 150), *top(l2, -150), SUB, 4)
-    arrow(d, *bot(v2, 150), *top(l3, -150), SUB, 4)
-    arrow(d, *bot(v1, -150), *top(l2, 150), SUB, 4)
-
-    d.text((W / 2, H - 40), '화살표 = 불러서 씀 (실선: 계산 / 점선: 화면 부품·불러오기)', font=font(28), fill=SUB, anchor='mm')
+    # ui 패키지 (화면)
+    d.rounded_rectangle([30, 30, 1060, 960], radius=26, fill=(247, 251, 249), outline=GREEN, width=6)
+    center(d, 545, 48, 'ui 패키지 : 화면', font(42, True), DARK)
+    groups = [
+        ('액티비티', [('MainActivity', '① 과목 담기'), ('ConditionActivity', '② 조건 고르기'), ('ResultActivity', '③ 결과 화면'),
+                  ('ResultFragment', '조합 하나 = 한 페이지'), ('ResultPagerAdapter', 'ViewPager2 어댑터')]),
+        ('대화상자', [('SectionDialog', '수업 추가·수정'), ('CatalogDialog', '개설강좌 고르기·샘플'), ('ConfirmDialogs', '삭제·모두 지우기')]),
+        ('화면 부품', [('SectionAdapter', 'ListView 분반 목록'), ('CellAdapter', 'GridView 시간표'), ('FullGridView', '펼쳐지는 GridView'),
+                   ('RouteMapView', 'Canvas 동선 지도'), ('Ui', 'dp · 여백 · 배경')]),
+    ]
+    for (title, items), x in zip(groups, [55, 400, 745]):
+        w = 310
+        h = 80 + 86 * len(items)
+        d.rounded_rectangle([x, 120, x + w, 120 + h], radius=18, fill=SOFT, outline=GREEN, width=4)
+        center(d, x + w / 2, 132, title, font(32, True), DARK)
+        for i, (n, desc) in enumerate(items):
+            d.text((x + 18, 190 + i * 86), n, font=font(28, True), fill=INK)
+            d.text((x + 18, 224 + i * 86), desc, font=font(24), fill=SUB)
+    # 리소스
+    d.rounded_rectangle([55, 640, 1035, 940], radius=18, fill='white', outline=LINE, width=3)
+    center(d, 545, 654, '리소스·데이터 파일 (res/)', font(32, True), DARK)
+    rows = ['layout/*.xml  화면·대화상자·목록 항목 레이아웃', 'drawable/  카드·입력칸 모양, 벡터 아이콘',
+            'values/arrays.xml  건물 표(좌표·엘리베이터·걷는 시간)', 'raw/campus_map.txt  OpenStreetMap 건물·길·녹지',
+            'raw/courses.txt  개설강좌 표']
+    for i, r in enumerate(rows):
+        d.text((85, 710 + i * 42), r, font=font(27), fill=INK)
+    # model 패키지 (계산·데이터)
+    d.rounded_rectangle([1170, 30, 1810, 960], radius=26, fill=(247, 249, 253), outline=BLUE, width=6)
+    center(d, 1490, 48, 'model 패키지 : 계산·데이터', font(40, True), BLUE)
+    items = [('Section', '수업 한 칸, 분반 묶기, 조합 수'), ('Combination', '조합 하나와 점수'),
+             ('TimetableMaker', '조합 탐색 + 점수 + 정렬'), ('Campus', '건물 표, 이동 시간'),
+             ('CampusMap', '지도 읽기, 최단 경로'), ('Importer', '수업 검사, 합치기'),
+             ('CourseListImporter', '개설강좌 표 읽기')]
+    for i, (n, desc) in enumerate(items):
+        yy = 125 + i * 118
+        d.rounded_rectangle([1195, yy, 1785, yy + 100], radius=16, fill=BLUE_SOFT, outline=BLUE, width=3)
+        d.text((1215, yy + 8), n, font=font(32, True), fill=BLUE)
+        d.text((1215, yy + 54), desc, font=font(26), fill=INK)
+    arrow(d, 1070, 500, 1160, 500, DARK, 7)
+    center(d, 1115, 440, '불러 씀', font(26), SUB)
     im.save(os.path.join(IMG, 'classes.png'))
 
 
 flow()
 classes()
-print('ok')

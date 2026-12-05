@@ -8,7 +8,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg"
     android:orientation="vertical"
-    tools:context=".MainActivity">
+    tools:context=".ui.MainActivity">
 
     <!-- 진행 단계 표시 (3단계 중 1단계) -->
     <LinearLayout
@@ -266,14 +266,14 @@
                 android:lineSpacingExtra="3dp"
                 android:text="수강신청할 과목의 분반을 모두 담으면\n강의실 동선까지 따져서 조합해 드려요" />
 
-            <!-- 내 시간표 불러오기 (UWIN 엑셀, 캡처 이미지, 에브리타임 링크) -->
+            <!-- 개설강좌에서 과목 고르기 -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnImport"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:layout_marginTop="20dp"
                 android:minWidth="220dp"
-                android:text="내 시간표 불러오기"
+                android:text="개설강좌에서 고르기"
                 android:textStyle="bold"
                 app:cornerRadius="14dp" />
 
@@ -289,14 +289,14 @@
                 app:cornerRadius="14dp" />
         </LinearLayout>
 
-        <!-- 분반 추가 버튼 (오른쪽 아래에 떠 있음) -->
+        <!-- 수업 추가 버튼 (오른쪽 아래에 떠 있음) -->
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/btnAdd"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="20dp"
-            android:text="분반 추가"
+            android:text="수업 추가"
             android:textColor="@color/white"
             android:textStyle="bold"
             app:backgroundTint="@color/ink"

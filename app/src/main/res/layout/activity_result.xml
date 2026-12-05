@@ -8,7 +8,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg"
     android:orientation="vertical"
-    tools:context=".ResultActivity">
+    tools:context=".ui.ResultActivity">
 
     <!-- 위쪽 바: 뒤로가기 + 진행 단계 -->
     <LinearLayout

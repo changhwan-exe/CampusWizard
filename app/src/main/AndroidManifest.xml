@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- 에브리타임 공유 시간표 불러오기 -->
-    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -15,15 +14,15 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CampusWizard">
         <activity
-            android:name=".ConditionActivity"
+            android:name=".ui.ConditionActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".ResultActivity"
+            android:name=".ui.ResultActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:screenOrientation="portrait"
