@@ -48,4 +48,18 @@
     <string name="result_priority">내 우선순위  %1$s</string>
     <string name="result_empty">시간이 겹치지 않는 조합이 없어요.\n이전으로 돌아가 분반을 더 담아 보세요.</string>
     <string name="no_result">고를 수 있는 시간표가 없어요</string>
+    <string name="route_title">이동 경로</string>
+    <string name="route_none">이 날은 수업이 없어요</string>
+    <string name="route_single">이 날은 수업이 하나라서 옮겨 다닐 일이 없어요</string>
+    <string name="route_path">%1$s → %2$s</string>
+    <string name="route_same_building">같은 건물</string>
+    <string name="route_walk">%1$dm 걷기</string>
+    <string name="route_minutes">약 %1$d분</string>
+    <string name="route_unknown">건물 정보 없음</string>
+    <string name="route_back_to_back">바로 이어서 수업</string>
+    <string name="route_gap">사이 공강 %1$d분</string>
+    <string name="building_label">%1$d호관</string>
+    <string name="map_full">전체 보기</string>
+    <string name="map_zoom_route">경로 확대</string>
+    <string name="semester">2026-2학기</string>
 </resources>

@@ -52,11 +52,17 @@ public class TimetableController {
         }
     }
 
-    public void show(List<Course> courses) {
-        Map<String, Integer> colors = new HashMap<>();   // 과목마다 색 하나
+    // 과목마다 색 하나 (시간표와 지도가 같은 색을 씀)
+    public static Map<String, Integer> colorsOf(List<Course> courses) {
+        Map<String, Integer> colors = new HashMap<>();
         for (Course c : courses) {
             if (!colors.containsKey(c.name)) colors.put(c.name, PASTEL[colors.size() % PASTEL.length]);
         }
+        return colors;
+    }
+
+    public void show(List<Course> courses) {
+        Map<String, Integer> colors = colorsOf(courses);
         for (Day day : Day.values()) {
             LinearLayout column = columns[day.ordinal()];
             column.removeAllViews();

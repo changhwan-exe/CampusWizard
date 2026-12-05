@@ -8,6 +8,15 @@
     android:paddingEnd="16dp">
 
     <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:text="@string/semester"
+        android:textColor="@color/ink"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
         android:id="@+id/tvPicked"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
