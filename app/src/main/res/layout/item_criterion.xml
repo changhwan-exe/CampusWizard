@@ -1,28 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 카드 전체가 하나의 큰 버튼. 순위가 정해지면 오른쪽 원에 번호가 뜸 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="12dp"
     android:background="@drawable/bg_rank_card"
     android:gravity="center_vertical"
+    android:minHeight="88dp"
     android:orientation="horizontal"
-    android:padding="16dp">
+    android:padding="18dp">
 
-    <!-- 순위 번호. 고르지 않으면 글자 없이 회색 원 -->
     <TextView
-        android:id="@+id/tvRank"
-        android:layout_width="28dp"
-        android:layout_height="28dp"
-        android:background="@drawable/bg_pill"
+        android:id="@+id/tvEmoji"
+        android:layout_width="40dp"
+        android:layout_height="wrap_content"
         android:gravity="center"
-        android:textColor="@color/white"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:textSize="28sp" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -31,51 +29,26 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/ink"
-            android:textSize="16sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvDesc"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:textColor="@color/sub"
             android:textSize="13sp" />
     </LinearLayout>
 
-    <!-- 안 담은 카드에만 보임 -->
     <TextView
-        android:id="@+id/tvAdd"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/rank_add"
-        android:textColor="@color/primary"
-        android:textSize="14sp"
+        android:id="@+id/tvRank"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/bg_pill"
+        android:gravity="center"
+        android:textColor="@color/white"
+        android:textSize="15sp"
         android:textStyle="bold" />
-
-    <ImageView
-        android:id="@+id/btnUp"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/rank_up"
-        android:padding="8dp"
-        android:src="@drawable/ic_expand" />
-
-    <ImageView
-        android:id="@+id/btnDown"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/rank_down"
-        android:padding="8dp"
-        android:src="@drawable/ic_expand" />
-
-    <ImageView
-        android:id="@+id/btnRemove"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/rank_remove"
-        android:padding="8dp"
-        android:src="@drawable/ic_close" />
 </LinearLayout>
