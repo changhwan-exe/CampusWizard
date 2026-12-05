@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 시간표에 놓이는 수업 블록. 세로 길이(layout_weight)는 코드에서 수업 분 수로 정함 -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_margin="1dp"
+    android:background="@drawable/bg_course"
+    android:ellipsize="end"
+    android:padding="4dp"
+    android:textColor="@color/ink"
+    android:textSize="10sp" />

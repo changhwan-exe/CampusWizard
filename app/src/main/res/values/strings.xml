@@ -1,8 +1,7 @@
 <resources>
     <string name="app_name">시간표 마법사</string>
-
-    <!-- 우선순위 선택 카드: 첫 줄은 굵게, 둘째 줄은 작고 흐리게 -->
-    <string name="opt_route"><b>동선 우선</b>\n<small><font color="#FF8B95A1">강의실 사이를 덜 걷는 시간표</font></small></string>
-    <string name="opt_free"><b>공강 우선</b>\n<small><font color="#FF8B95A1">학교 가는 날이 적은 시간표</font></small></string>
-    <string name="opt_late"><b>늦게 시작</b>\n<small><font color="#FF8B95A1">아침 첫 수업이 늦은 시간표</font></small></string>
+    <string name="title">시간표</string>
+    <string name="create_timetable">시간표 만들기</string>
+    <string name="debug_dummy">더미</string>
+    <string name="not_ready">준비 중입니다</string>
 </resources>
