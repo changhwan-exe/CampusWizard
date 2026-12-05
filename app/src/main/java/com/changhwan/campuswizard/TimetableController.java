@@ -58,10 +58,11 @@ public class TimetableController {
         return v;
     }
 
-    private TextView block(LinearLayout column, Course c, int color) {
-        TextView v = (TextView) inflater.inflate(R.layout.item_course, column, false);
+    private View block(LinearLayout column, Course c, int color) {
+        View v = inflater.inflate(R.layout.item_course, column, false);
         ((LinearLayout.LayoutParams) v.getLayoutParams()).weight = c.endMin - c.startMin;
-        v.setText(c.name + "\n" + c.room);
+        ((TextView) v.findViewById(R.id.tvName)).setText(c.name);
+        ((TextView) v.findViewById(R.id.tvRoom)).setText(c.room);
         v.getBackground().mutate().setTint(color);
         return v;
     }

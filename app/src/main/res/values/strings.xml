@@ -1,7 +1,13 @@
 <resources>
     <string name="app_name">시간표 마법사</string>
     <string name="title">시간표</string>
-    <string name="create_timetable">시간표 만들기</string>
-    <string name="debug_dummy">더미</string>
-    <string name="not_ready">준비 중입니다</string>
+    <string name="wizard">시간표 마법사</string>
+    <string name="back">뒤로</string>
+    <string name="prev">이전</string>
+    <string name="next">다음</string>
+    <string name="finish_wizard">이 시간표로 정하기</string>
+    <string name="step_title">마법사 %1$d/%2$d %3$s</string>
+    <string name="step_courses">과목 담기</string>
+    <string name="step_condition">조건 고르기</string>
+    <string name="step_result">결과</string>
 </resources>

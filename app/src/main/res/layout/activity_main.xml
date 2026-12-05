@@ -23,13 +23,14 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <!-- TODO: 정식 흐름이 완성되면 제거 -->
+        <!-- 시간표가 있을 때만 보임 -->
         <Button
-            android:id="@+id/btnDebug"
+            android:id="@+id/btnWizardTop"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/debug_dummy" />
+            android:text="@string/wizard"
+            android:visibility="gone" />
     </LinearLayout>
 
     <FrameLayout
@@ -44,11 +45,12 @@
             android:layout_height="match_parent"
             android:visibility="gone" />
 
+        <!-- 시간표가 없을 때만 보임 -->
         <Button
-            android:id="@+id/btnCreate"
+            android:id="@+id/btnWizard"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="@string/create_timetable" />
+            android:text="@string/wizard" />
     </FrameLayout>
 </LinearLayout>
