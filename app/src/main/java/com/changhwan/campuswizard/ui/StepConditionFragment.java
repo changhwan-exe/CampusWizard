@@ -56,11 +56,8 @@ public class StepConditionFragment extends Fragment {
 
         LinearLayout ranks = view.findViewById(R.id.ranks);
         for (int i = 0; i < rankLines.length; i++) {
-            TextView line = new TextView(requireContext());
-            line.setTextSize(15);
-            line.setPadding(0, dp(6), 0, dp(6));
-            rankLines[i] = line;
-            ranks.addView(line);
+            rankLines[i] = (TextView) inflater.inflate(R.layout.item_rank_line, ranks, false);
+            ranks.addView(rankLines[i]);
         }
         refresh();
     }
@@ -85,19 +82,10 @@ public class StepConditionFragment extends Fragment {
 
         // 고른 조건끼리 부딪히는 쌍만 한 줄씩 안내
         List<String> lines = new ArrayList<>();
-        for (int i = 0; i < ranking.size(); i++) {
-            for (int j = i + 1; j < ranking.size(); j++) {
-                Tradeoff t = Tradeoff.find(ranking.get(i), ranking.get(j));
-                if (t == null) continue;
-                lines.add(getString(R.string.tradeoff_line,
-                        getString(ranking.get(i).nameRes), getString(ranking.get(j).nameRes), getString(t.textRes)));
-            }
+        for (Tradeoff t : Tradeoff.among(ranking)) {
+            lines.add(getString(R.string.tradeoff_line, getString(t.a.nameRes), getString(t.b.nameRes), getString(t.textRes)));
         }
         tvPairs.setText(String.join("\n", lines));
         tvPairs.setVisibility(lines.isEmpty() ? View.GONE : View.VISIBLE);
-    }
-
-    private int dp(int v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 }

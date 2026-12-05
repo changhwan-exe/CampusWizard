@@ -69,14 +69,8 @@ public class WizardActivity extends AppCompatActivity {
     }
 
     private void goNext() {
-        if (step == 0 && wizard.picked.isEmpty()) {
-            Toast.makeText(this, R.string.pick_one, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (step == 1 && wizard.ranking.isEmpty()) {
-            Toast.makeText(this, R.string.pick_rank, Toast.LENGTH_SHORT).show();
-            return;
-        }
+        if (blocked(step == 0 && wizard.picked.isEmpty(), R.string.pick_one)
+                || blocked(step == 1 && wizard.ranking.isEmpty(), R.string.pick_rank)) return;
         if (step < TITLES.length - 1) {
             step++;
             showStep();
@@ -89,5 +83,11 @@ public class WizardActivity extends AppCompatActivity {
         chosen.add(new Course("컴퓨터구조", "7-611", Day.MON, 12 * 60, 15 * 60));
         setResult(RESULT_OK, new Intent().putExtra(EXTRA_COURSES, chosen));
         finish();
+    }
+
+    // 다음으로 못 가는 조건이면 안내 문구를 띄우고 true
+    private boolean blocked(boolean missing, int messageRes) {
+        if (missing) Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show();
+        return missing;
     }
 }

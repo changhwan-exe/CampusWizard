@@ -1,6 +1,8 @@
 package com.changhwan.campuswizard.model;
 
 import com.changhwan.campuswizard.R;
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.changhwan.campuswizard.model.Criterion.*;
 
@@ -26,5 +28,14 @@ public class Tradeoff {
             if ((t.a == x && t.b == y) || (t.a == y && t.b == x)) return t;
         }
         return null;
+    }
+
+    // 고른 조건들 사이에서 부딪히는 쌍들
+    public static List<Tradeoff> among(List<Criterion> picked) {
+        List<Tradeoff> result = new ArrayList<>();
+        for (Tradeoff t : ALL) {
+            if (picked.contains(t.a) && picked.contains(t.b)) result.add(t);
+        }
+        return result;
     }
 }

@@ -15,7 +15,11 @@ import java.util.List;
 //   "7A,7B": 한 교시의 앞·뒤 30분.  1교시 = 09:00, 한 교시 60분
 //   강의실 "19-509,19-509": 요일 묶음마다 하나, 모자라면 마지막 것
 public class CourseCatalog {
-    private static final int FIRST_MIN = 9 * 60;
+    // 파일의 열 번호
+    private static final int COL_CATEGORY = 0, COL_CODE = 1, COL_NAME = 2, COL_NUMBER = 3,
+            COL_TIME = 7, COL_PROFESSOR = 8, COL_ROOM = 9, COLUMNS = 10;
+    // 1교시 시작(09:00), 한 교시 60분, A/B 반 교시 30분
+    private static final int FIRST_PERIOD_START = 9 * 60, PERIOD_MIN = 60, HALF_MIN = 30;
 
     public static List<Section> load(Context context) {
         try (InputStream in = context.getResources().openRawResource(R.raw.courses)) {
@@ -29,10 +33,13 @@ public class CourseCatalog {
         List<Section> result = new ArrayList<>();
         for (String line : text.split("\\r?\\n")) {
             String[] c = line.split("\t");
-            if (c.length < 10) continue;
+            if (c.length < COLUMNS) continue;
+            for (int i = 0; i < c.length; i++) c[i] = c[i].trim();
             try {
-                List<Course> meetings = meetings(c[2].trim(), c[7].trim(), c[9].trim().split(","));
-                if (!meetings.isEmpty()) result.add(new Section(c[1].trim(), c[2].trim(), c[3].trim(), c[0].trim(), c[8].trim(), meetings));
+                List<Course> meetings = meetings(c[COL_NAME], c[COL_TIME], c[COL_ROOM].split(","));
+                if (!meetings.isEmpty()) {
+                    result.add(new Section(c[COL_CODE], c[COL_NAME], c[COL_NUMBER], c[COL_CATEGORY], c[COL_PROFESSOR], meetings));
+                }
             } catch (RuntimeException e) {
                 // 형식이 다르거나 토요일 같은 지원하지 않는 요일이 든 줄은 건너뜀
             }
@@ -45,10 +52,10 @@ public class CourseCatalog {
         Day day = null;
         int group = -1, start = -1, end = -1;   // start < 0 이면 이어 붙일 블록 없음
         for (String token : time.split(",")) {
-            int dayIndex = "월화수목금".indexOf(token.charAt(0));
-            if (dayIndex >= 0) {
+            Day named = Day.fromLabel(token.charAt(0));
+            if (named != null) {
                 if (start >= 0) list.add(block(name, rooms, group, day, start, end));
-                day = Day.values()[dayIndex];
+                day = named;
                 group++;
                 start = -1;
                 token = token.substring(1);
@@ -56,8 +63,8 @@ public class CourseCatalog {
             char last = token.charAt(token.length() - 1);
             boolean half = last == 'A' || last == 'B';
             int period = Integer.parseInt(half ? token.substring(0, token.length() - 1) : token);
-            int s = FIRST_MIN + (period - 1) * 60 + (last == 'B' ? 30 : 0);
-            int e = s + (half ? 30 : 60);
+            int s = FIRST_PERIOD_START + (period - 1) * PERIOD_MIN + (last == 'B' ? HALF_MIN : 0);
+            int e = s + (half ? HALF_MIN : PERIOD_MIN);
             if (day == null) throw new IllegalArgumentException("요일 없이 시작: " + time);
             if (start >= 0 && s == end) {
                 end = e;   // 바로 이어지는 시간은 블록 하나로

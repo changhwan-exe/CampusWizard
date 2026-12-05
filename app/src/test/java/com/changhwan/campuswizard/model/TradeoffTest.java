@@ -1,7 +1,9 @@
 package com.changhwan.campuswizard.model;
 
+import java.util.Arrays;
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -17,5 +19,11 @@ public class TradeoffTest {
         assertNotNull(Tradeoff.find(Criterion.ROUTE, Criterion.FEWER_DAYS));
         assertNotNull(Tradeoff.find(Criterion.FEWER_DAYS, Criterion.AFTERNOON));
         assertNull(Tradeoff.find(Criterion.ROUTE, Criterion.AFTERNOON));
+    }
+
+    @Test
+    public void amongListsOnlyPairsWhereBothArePicked() {
+        assertEquals(2, Tradeoff.among(Arrays.asList(Criterion.AFTERNOON, Criterion.ROUTE, Criterion.FEWER_DAYS)).size());
+        assertEquals(0, Tradeoff.among(Arrays.asList(Criterion.ROUTE, Criterion.AFTERNOON)).size());
     }
 }

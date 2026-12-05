@@ -16,10 +16,8 @@ import com.changhwan.campuswizard.model.Section;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 // 1단계: 개설강좌에서 과목을 담으면 모든 분반이 남고, 원하는 분반만 남기도록 체크를 풀 수 있음
 public class StepCoursesFragment extends Fragment {
@@ -40,26 +38,18 @@ public class StepCoursesFragment extends Fragment {
         }
         for (List<Section> sections : catalog.values()) sections.sort(Comparator.comparing(s -> s.number));
         tvPicked = view.findViewById(R.id.tvPicked);
-        adapter = new SubjectAdapter(catalog, wizard.picked, wizard.expanded);
+        adapter = new SubjectAdapter(catalog, wizard);
 
         ListView list = view.findViewById(R.id.lvSubjects);
         list.setAdapter(adapter);
         list.setOnItemClickListener((parent, row, position, id) -> {
             SubjectAdapter.Row item = (SubjectAdapter.Row) adapter.getItem(position);
-            Set<String> chosen = wizard.picked.get(item.code);
             if (item.section == null) {
-                // 과목 행: 담으면 모든 분반이 남고, 다시 누르면 뺌
-                if (chosen != null) {
-                    wizard.picked.remove(item.code);
-                } else {
-                    Set<String> all = new LinkedHashSet<>();
-                    for (Section s : catalog.get(item.code)) all.add(s.number);
-                    wizard.picked.put(item.code, all);
-                }
+                List<String> numbers = new ArrayList<>();
+                for (Section s : catalog.get(item.code)) numbers.add(s.number);
+                wizard.togglePicked(item.code, numbers);
             } else {
-                // 분반 행: 그 분반만 넣고 빼기, 하나도 안 남으면 과목도 뺌
-                if (!chosen.remove(item.section.number)) chosen.add(item.section.number);
-                if (chosen.isEmpty()) wizard.picked.remove(item.code);
+                wizard.toggleSection(item.code, item.section.number);
             }
             adapter.notifyDataSetChanged();
             showCount();
