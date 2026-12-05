@@ -41,4 +41,41 @@
             android:textColor="@color/sub"
             android:textSize="13sp" />
     </LinearLayout>
+
+    <!-- 안 담은 카드에만 보임 -->
+    <TextView
+        android:id="@+id/tvAdd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/rank_add"
+        android:textColor="@color/primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/btnUp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/rank_up"
+        android:padding="8dp"
+        android:src="@drawable/ic_expand" />
+
+    <ImageView
+        android:id="@+id/btnDown"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/rank_down"
+        android:padding="8dp"
+        android:src="@drawable/ic_expand" />
+
+    <ImageView
+        android:id="@+id/btnRemove"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/rank_remove"
+        android:padding="8dp"
+        android:src="@drawable/ic_close" />
 </LinearLayout>

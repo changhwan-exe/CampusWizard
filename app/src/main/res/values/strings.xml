@@ -19,7 +19,7 @@
     <string name="section_toggle">분반 펼치기·접기</string>
     <string name="pick_rank">1순위 조건을 하나 골라 주세요</string>
     <string name="rank_title">우선순위를 정해요</string>
-    <string name="rank_hint">눌러서 1순위부터 고르세요. 앞 순위와 부딪히지 않으면 뒤 순위도 함께 맞춰요.</string>
+    <string name="rank_hint">카드를 눌러 순위에 담고, ▲▼로 순서를 바꾸세요</string>
     <string name="c_route">동선 우선</string>
     <string name="c_route_desc">건물 사이를 덜 걷는 시간표</string>
     <string name="c_days">공강 우선</string>
@@ -27,9 +27,10 @@
     <string name="c_afternoon">오후 수업 우선</string>
     <string name="c_afternoon_desc">오전 수업을 피하는 시간표</string>
     <string name="tradeoff_line">%1$s · %2$s: %3$s</string>
-    <string name="sum_few">조건을 두 개 이상 고르면 서로의 관계를 알려 드려요</string>
-    <string name="sum_good">함께 맞추기 좋은 조합이에요</string>
-    <string name="sum_mild">함께 맞출 수 있지만 과목에 따라 일부는 못 맞출 수 있어요</string>
-    <string name="t_route_days">날을 줄이면 하루에 수업이 몰려 건물 이동이 늘 수 있어요</string>
-    <string name="t_days_afternoon">학점이 많으면 날을 줄이려 오전 수업까지 써야 해요</string>
+    <string name="t_route_days">날을 줄이면 이동이 늘 수 있어요</string>
+    <string name="t_days_afternoon">날을 줄이면 오전 수업이 생길 수 있어요</string>
+    <string name="rank_add">＋ 담기</string>
+    <string name="rank_up">순위 올리기</string>
+    <string name="rank_down">순위 내리기</string>
+    <string name="rank_remove">순위에서 빼기</string>
 </resources>
