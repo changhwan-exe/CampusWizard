@@ -1,57 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 월~금, 9~18시 시간표 격자. 수업 블록은 colMon..colFri 안에 코드(TimetableController)가 채움 -->
+<!-- 시간표 격자 틀. 요일 글자·시간 행·요일 열은 TimetableController 가 채움 (왼쪽 28dp는 시간 열 자리) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- 요일 줄 (왼쪽 28dp는 시간 열 자리) -->
     <LinearLayout
+        android:id="@+id/dayHeader"
         android:layout_width="match_parent"
         android:layout_height="28dp"
         android:orientation="horizontal"
-        android:paddingStart="28dp">
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="월"
-            android:textColor="@color/sub"
-            android:textSize="11sp" />
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="화"
-            android:textColor="@color/sub"
-            android:textSize="11sp" />
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="수"
-            android:textColor="@color/sub"
-            android:textSize="11sp" />
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="목"
-            android:textColor="@color/sub"
-            android:textSize="11sp" />
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="금"
-            android:textColor="@color/sub"
-            android:textSize="11sp" />
-    </LinearLayout>
+        android:paddingStart="28dp" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -60,147 +19,17 @@
 
         <!-- 아래 겹: 시간 숫자와 가로줄 -->
         <LinearLayout
+            android:id="@+id/hours"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical">
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hour_row"
-                android:paddingStart="8dp"
-                android:paddingTop="2dp"
-                android:text="9"
-                android:textColor="@color/sub"
-                android:textSize="11sp" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hour_row"
-                android:paddingStart="8dp"
-                android:paddingTop="2dp"
-                android:text="10"
-                android:textColor="@color/sub"
-                android:textSize="11sp" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hour_row"
-                android:paddingStart="8dp"
-                android:paddingTop="2dp"
-                android:text="11"
-                android:textColor="@color/sub"
-                android:textSize="11sp" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hour_row"
-                android:paddingStart="8dp"
-                android:paddingTop="2dp"
-                android:text="12"
-                android:textColor="@color/sub"
-                android:textSize="11sp" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hour_row"
-                android:paddingStart="8dp"
-                android:paddingTop="2dp"
-                android:text="13"
-                android:textColor="@color/sub"
-                android:textSize="11sp" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hour_row"
-                android:paddingStart="8dp"
-                android:paddingTop="2dp"
-                android:text="14"
-                android:textColor="@color/sub"
-                android:textSize="11sp" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hour_row"
-                android:paddingStart="8dp"
-                android:paddingTop="2dp"
-                android:text="15"
-                android:textColor="@color/sub"
-                android:textSize="11sp" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hour_row"
-                android:paddingStart="8dp"
-                android:paddingTop="2dp"
-                android:text="16"
-                android:textColor="@color/sub"
-                android:textSize="11sp" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_hour_row"
-                android:paddingStart="8dp"
-                android:paddingTop="2dp"
-                android:text="17"
-                android:textColor="@color/sub"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:orientation="vertical" />
 
-        <!-- 위 겹: 요일 열 5개 (9시간 x 60분 = 540) -->
+        <!-- 위 겹: 요일 열 -->
         <LinearLayout
+            android:id="@+id/columns"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="horizontal"
-            android:paddingStart="28dp">
-            <LinearLayout
-                android:id="@+id/colMon"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_day_col"
-                android:orientation="vertical"
-                android:weightSum="540" />
-            <LinearLayout
-                android:id="@+id/colTue"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_day_col"
-                android:orientation="vertical"
-                android:weightSum="540" />
-            <LinearLayout
-                android:id="@+id/colWed"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_day_col"
-                android:orientation="vertical"
-                android:weightSum="540" />
-            <LinearLayout
-                android:id="@+id/colThu"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_day_col"
-                android:orientation="vertical"
-                android:weightSum="540" />
-            <LinearLayout
-                android:id="@+id/colFri"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_day_col"
-                android:orientation="vertical"
-                android:weightSum="540" />
-        </LinearLayout>
+            android:paddingStart="28dp" />
     </FrameLayout>
 </LinearLayout>

@@ -14,19 +14,42 @@ import java.util.List;
 import java.util.Map;
 
 // view_timetable.xml 의 요일 열에 item_course.xml 블록을 채움
-// 열은 weightSum=540(분), 블록과 빈칸의 layout_weight 를 분 수로 주면 위치와 길이가 정해짐
+// 열은 weightSum=보이는 시간(분), 블록과 빈칸의 layout_weight 를 분 수로 주면 위치와 길이가 정해짐
+// 요일 글자·시간 행·요일 열도 여기서 만들어서, 보이는 시간 범위와 요일 목록이 이 파일 한 곳에서만 정해짐
 public class TimetableController {
     private static final int FIRST_MIN = 9 * 60, LAST_MIN = 18 * 60;
-    private static final int[] COLUMN_IDS = {R.id.colMon, R.id.colTue, R.id.colWed, R.id.colThu, R.id.colFri};
     private static final int[] PASTEL = {
             0xFFFFD9D9, 0xFFFFE8C7, 0xFFFFF5BF, 0xFFD6F2D3, 0xFFCDEBF7, 0xFFDAD9FF, 0xFFF3D6F5};
 
     private final View root;
     private final LayoutInflater inflater;
+    private final LinearLayout[] columns = new LinearLayout[Day.values().length];   // Day 순서
 
     public TimetableController(View root) {
         this.root = root;
         this.inflater = LayoutInflater.from(root.getContext());
+        build();
+    }
+
+    private void build() {
+        LinearLayout header = root.findViewById(R.id.dayHeader);
+        LinearLayout columnBox = root.findViewById(R.id.columns);
+        for (Day day : Day.values()) {
+            TextView head = (TextView) inflater.inflate(R.layout.item_day_head, header, false);
+            head.setText(day.label);
+            header.addView(head);
+
+            LinearLayout column = (LinearLayout) inflater.inflate(R.layout.item_day_col, columnBox, false);
+            column.setWeightSum(LAST_MIN - FIRST_MIN);
+            columnBox.addView(column);
+            columns[day.ordinal()] = column;
+        }
+        LinearLayout hours = root.findViewById(R.id.hours);
+        for (int h = FIRST_MIN / 60; h < LAST_MIN / 60; h++) {
+            TextView row = (TextView) inflater.inflate(R.layout.item_hour, hours, false);
+            row.setText(String.valueOf(h));
+            hours.addView(row);
+        }
     }
 
     public void show(List<Course> courses) {
@@ -35,7 +58,7 @@ public class TimetableController {
             if (!colors.containsKey(c.name)) colors.put(c.name, PASTEL[colors.size() % PASTEL.length]);
         }
         for (Day day : Day.values()) {
-            LinearLayout column = root.findViewById(COLUMN_IDS[day.ordinal()]);
+            LinearLayout column = columns[day.ordinal()];
             column.removeAllViews();
             List<Course> today = new ArrayList<>();
             for (Course c : courses) {
