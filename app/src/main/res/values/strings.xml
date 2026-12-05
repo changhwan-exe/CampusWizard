@@ -36,4 +36,8 @@
     <string name="rank_reset">다시 고르기</string>
     <string name="rank_line">%1$d순위  %2$s</string>
     <string name="rank_empty">비어 있어요</string>
+    <string name="result_tab">추천 %1$d</string>
+    <string name="result_summary">등교 %1$d일 · 건물 이동 %2$d분 · 오전 수업 %3$.1f시간</string>
+    <string name="result_empty">시간이 겹치지 않는 조합이 없어요.\n이전으로 돌아가 분반을 더 담아 보세요.</string>
+    <string name="no_result">고를 수 있는 시간표가 없어요</string>
 </resources>

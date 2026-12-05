@@ -1,7 +1,11 @@
 package com.changhwan.campuswizard.ui;
 
 import androidx.lifecycle.ViewModel;
+import com.changhwan.campuswizard.model.Candidate;
+import com.changhwan.campuswizard.model.Course;
 import com.changhwan.campuswizard.model.Criterion;
+import com.changhwan.campuswizard.model.Section;
+import com.changhwan.campuswizard.model.TimetableMaker;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -12,6 +16,8 @@ import java.util.Set;
 
 // 마법사 단계들이 함께 쓰는 상태 (화면을 돌려도 남음)
 public class WizardViewModel extends ViewModel {
+    private static final int RECOMMENDATIONS = 3;
+
     // 담은 과목: 과목번호 -> 후보로 남긴 분반 번호들. 과목을 담으면 모든 분반이 들어 있고, 분반이 하나도 안 남으면 과목도 빠짐
     public final Map<String, Set<String>> picked = new LinkedHashMap<>();
 
@@ -34,6 +40,28 @@ public class WizardViewModel extends ViewModel {
         if (!chosen.remove(number)) chosen.add(number);
         if (chosen.isEmpty()) picked.remove(code);
         expanded.retainAll(picked.keySet());
+    }
+
+    // 3단계에서 보여 줄 추천 시간표들과 그중 고른 것
+    public final List<Candidate> candidates = new ArrayList<>();
+    public int selected;
+
+    // 담은 과목의 남긴 분반들로 추천을 새로 만듦 (all: 개설강좌 전체)
+    public void plan(List<Section> all, TimetableMaker.Mover mover) {
+        Map<String, List<Section>> groups = new LinkedHashMap<>();
+        for (String code : picked.keySet()) groups.put(code, new ArrayList<>());
+        for (Section s : all) {
+            Set<String> chosen = picked.get(s.code);
+            if (chosen != null && chosen.contains(s.number)) groups.get(s.code).add(s);
+        }
+        candidates.clear();
+        candidates.addAll(TimetableMaker.make(new ArrayList<>(groups.values()), mover, ranking, RECOMMENDATIONS));
+        selected = 0;
+    }
+
+    // 고른 추천의 수업 블록들 (메인 시간표로 돌려줄 값)
+    public ArrayList<Course> selectedMeetings() {
+        return new ArrayList<>(candidates.get(selected).meetings);
     }
 
     public void toggleExpanded(String code) {

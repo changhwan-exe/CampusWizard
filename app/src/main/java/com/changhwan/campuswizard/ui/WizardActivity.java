@@ -10,9 +10,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.changhwan.campuswizard.R;
-import com.changhwan.campuswizard.model.Course;
-import com.changhwan.campuswizard.model.Day;
-import java.util.ArrayList;
+import com.changhwan.campuswizard.model.Campus;
+import com.changhwan.campuswizard.model.CourseCatalog;
 
 // 과목 담기 -> 조건 고르기 -> 결과, 세 단계를 Fragment 로 갈아 끼움
 public class WizardActivity extends AppCompatActivity {
@@ -70,18 +69,15 @@ public class WizardActivity extends AppCompatActivity {
 
     private void goNext() {
         if (blocked(step == 0 && wizard.picked.isEmpty(), R.string.pick_one)
-                || blocked(step == 1 && wizard.ranking.isEmpty(), R.string.pick_rank)) return;
+                || blocked(step == 1 && wizard.ranking.isEmpty(), R.string.pick_rank)
+                || blocked(step == 2 && wizard.candidates.isEmpty(), R.string.no_result)) return;
         if (step < TITLES.length - 1) {
+            if (step == 1) wizard.plan(CourseCatalog.load(this), Campus.load(this));
             step++;
             showStep();
             return;
         }
-        // TODO: 실제 추천 결과로 교체. 지금은 왕복 확인용 고정 샘플
-        ArrayList<Course> chosen = new ArrayList<>();
-        chosen.add(new Course("모바일프로그래밍", "19-509", Day.MON, 11 * 60, 12 * 60));
-        chosen.add(new Course("모바일프로그래밍", "19-509", Day.WED, 9 * 60, 11 * 60));
-        chosen.add(new Course("컴퓨터구조", "7-611", Day.MON, 12 * 60, 15 * 60));
-        setResult(RESULT_OK, new Intent().putExtra(EXTRA_COURSES, chosen));
+        setResult(RESULT_OK, new Intent().putExtra(EXTRA_COURSES, wizard.selectedMeetings()));
         finish();
     }
 
