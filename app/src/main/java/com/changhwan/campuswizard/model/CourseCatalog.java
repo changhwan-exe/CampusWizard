@@ -1,7 +1,7 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.model;
 
 import android.content.Context;
-
+import com.changhwan.campuswizard.R;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;

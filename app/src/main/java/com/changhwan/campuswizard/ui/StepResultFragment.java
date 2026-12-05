@@ -1,6 +1,7 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.ui;
 
 import androidx.fragment.app.Fragment;
+import com.changhwan.campuswizard.R;
 
 public class StepResultFragment extends Fragment {
     public StepResultFragment() {

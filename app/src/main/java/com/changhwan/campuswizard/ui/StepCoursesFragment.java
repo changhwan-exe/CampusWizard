@@ -1,4 +1,4 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.ui;
 
 import android.os.Bundle;
 import android.text.Editable;
@@ -7,11 +7,12 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-
+import com.changhwan.campuswizard.R;
+import com.changhwan.campuswizard.model.CourseCatalog;
+import com.changhwan.campuswizard.model.Section;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;

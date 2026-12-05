@@ -1,13 +1,13 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-
+import com.changhwan.campuswizard.R;
+import com.changhwan.campuswizard.model.Course;
 import java.util.ArrayList;
 import java.util.List;
 

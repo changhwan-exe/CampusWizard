@@ -1,6 +1,8 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.model;
 
-import static com.changhwan.campuswizard.Criterion.*;
+import com.changhwan.campuswizard.R;
+
+import static com.changhwan.campuswizard.model.Criterion.*;
 
 // 두 조건을 함께 골랐을 때 서로 방해될 수 있는 경우의 안내 문구. 화면 안내용이고 계산에는 쓰지 않음
 public class Tradeoff {

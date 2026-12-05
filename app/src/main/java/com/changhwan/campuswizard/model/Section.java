@@ -1,4 +1,4 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.model;
 
 import java.util.List;
 import java.util.Locale;

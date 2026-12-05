@@ -1,16 +1,17 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-
+import com.changhwan.campuswizard.R;
+import com.changhwan.campuswizard.model.Course;
+import com.changhwan.campuswizard.model.Day;
 import java.util.ArrayList;
 
 // 과목 담기 -> 조건 고르기 -> 결과, 세 단계를 Fragment 로 갈아 끼움

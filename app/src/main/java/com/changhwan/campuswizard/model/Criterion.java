@@ -1,4 +1,6 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.model;
+
+import com.changhwan.campuswizard.R;
 
 // 우선순위로 고를 수 있는 조건 (카드 표시 순서). 카드에는 목적 문장, 요약·안내에는 짧은 이름을 씀
 public enum Criterion {

@@ -1,7 +1,7 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.ui;
 
 import androidx.lifecycle.ViewModel;
-
+import com.changhwan.campuswizard.model.Criterion;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;

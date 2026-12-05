@@ -1,4 +1,4 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.model;
 
 import java.io.Serializable;
 

@@ -1,14 +1,13 @@
-package com.changhwan.campuswizard;
-
-import static org.junit.Assert.assertEquals;
+package com.changhwan.campuswizard.model;
 
 import org.junit.Test;
-
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import static org.junit.Assert.assertEquals;
 
 public class CourseCatalogTest {
     private static String line(String time, String rooms) {

@@ -1,10 +1,12 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.ui;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
+import com.changhwan.campuswizard.R;
+import com.changhwan.campuswizard.model.Course;
+import com.changhwan.campuswizard.model.Day;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;

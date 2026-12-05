@@ -1,15 +1,16 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.ui;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-
+import com.changhwan.campuswizard.R;
+import com.changhwan.campuswizard.model.Criterion;
+import com.changhwan.campuswizard.model.Tradeoff;
 import java.util.ArrayList;
 import java.util.List;
 

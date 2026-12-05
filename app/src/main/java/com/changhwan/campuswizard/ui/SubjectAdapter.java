@@ -1,4 +1,4 @@
-package com.changhwan.campuswizard;
+package com.changhwan.campuswizard.ui;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -8,7 +8,8 @@ import android.widget.BaseAdapter;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
-
+import com.changhwan.campuswizard.R;
+import com.changhwan.campuswizard.model.Section;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
