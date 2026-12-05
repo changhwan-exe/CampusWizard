@@ -4,10 +4,12 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 
 import java.util.ArrayList;
 
@@ -19,6 +21,7 @@ public class WizardActivity extends AppCompatActivity {
     private int step = 0;
     private TextView tvTitle;
     private Button btnNext;
+    private WizardViewModel wizard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,6 +29,7 @@ public class WizardActivity extends AppCompatActivity {
         setContentView(R.layout.activity_wizard);
         tvTitle = findViewById(R.id.tvTitle);
         btnNext = findViewById(R.id.btnNext);
+        wizard = new ViewModelProvider(this).get(WizardViewModel.class);
         if (savedInstanceState != null) step = savedInstanceState.getInt("step");
 
         findViewById(R.id.btnBack).setOnClickListener(v -> goBack());
@@ -64,6 +68,10 @@ public class WizardActivity extends AppCompatActivity {
     }
 
     private void goNext() {
+        if (step == 0 && wizard.picked.isEmpty()) {
+            Toast.makeText(this, R.string.pick_one, Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (step < TITLES.length - 1) {
             step++;
             showStep();

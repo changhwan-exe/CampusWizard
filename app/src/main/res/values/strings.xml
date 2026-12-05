@@ -10,4 +10,11 @@
     <string name="step_courses">과목 담기</string>
     <string name="step_condition">조건 고르기</string>
     <string name="step_result">결과</string>
+    <string name="search_hint">과목명 검색</string>
+    <string name="picked_count">담은 과목 %1$d개</string>
+    <string name="section_count">분반 %1$d개</string>
+    <string name="pick_one">과목을 하나 이상 담아 주세요</string>
+    <string name="section_selected">분반 %1$d/%2$d 선택</string>
+    <string name="section_head">%1$s분반 · %2$s · %3$s</string>
+    <string name="section_toggle">분반 펼치기·접기</string>
 </resources>
