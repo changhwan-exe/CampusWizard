@@ -31,7 +31,12 @@ public class TimetableMaker {
     // 추천 1: 내 순위대로 / 추천 2: 점심 확보를 먼저, 그다음 내 순위 / 추천 3: 우주공강 줄이기를 먼저, 그다음 내 순위
     // 서로 다른 조합이며 조합이 모자라면 적게 돌려줌
     public static List<Candidate> recommend(List<List<Section>> groups, Mover mover, List<Criterion> ranking) {
-        List<Candidate> pool = pool(groups, mover);
+        return recommend(pool(groups, mover), ranking);
+    }
+
+    // 이미 만든 조합 목록에서 고름 (목록은 건드리지 않음)
+    public static List<Candidate> recommend(List<Candidate> all, List<Criterion> ranking) {
+        List<Candidate> pool = new ArrayList<>(all);
         List<Candidate> result = new ArrayList<>();
         // 이 순서가 결과 화면 탭 이름(strings.xml 의 result_focus)과 같아야 함
         for (Key lead : new Key[]{null, LUNCH, GAP}) {
@@ -46,12 +51,42 @@ public class TimetableMaker {
     }
 
     // shortcut: 조합을 MAX_COMBOS 까지만 만들어 그 뒤 조합은 못 봄, 과목·분반이 아주 많아지면 가지치기를 더 일찍 할 것
-    private static List<Candidate> pool(List<List<Section>> groups, Mover mover) {
+    public static List<Candidate> pool(List<List<Section>> groups, Mover mover) {
         List<List<Section>> combos = new ArrayList<>();
         search(groups, 0, new ArrayList<>(), combos);
         List<Candidate> pool = new ArrayList<>();
         for (List<Section> combo : combos) pool.add(new Candidate(combo, mover));
         return pool;
+    }
+
+    // 목록을 그 기준 먼저, 같으면 내 순위대로, 그래도 같으면 원래 순서로 정렬 (허용 오차 없이 값 그대로 비교)
+    public static void sort(List<Candidate> list, SortBy by, List<Criterion> ranking) {
+        List<Key> order = new ArrayList<>();
+        if (by != SortBy.RANKING) order.add(by.key);
+        order.addAll(keys(ranking));
+        order.addAll(rest(ranking));
+        list.sort(comparator(order));
+    }
+
+    // 조합이 MAX_COMBOS 에 닿아 뒤쪽을 못 본 경우
+    public static boolean truncated(int size) {
+        return size >= MAX_COMBOS;
+    }
+
+    // 목록을 정렬하는 기준 (RANKING 은 내 순위 그대로)
+    public enum SortBy {
+        RANKING(null),
+        ROUTE(new Key(c -> c.moveMin, 0)),
+        DAYS(new Key(c -> c.days, 0)),
+        MORNING(new Key(c -> c.morningMin, 0)),
+        LUNCH(TimetableMaker.LUNCH),
+        GAP(TimetableMaker.GAP);
+
+        final Key key;
+
+        SortBy(Key key) {
+            this.key = key;
+        }
     }
 
     private static List<Key> keys(List<Criterion> criteria) {
@@ -85,18 +120,22 @@ public class TimetableMaker {
         }
         List<Key> order = new ArrayList<>(keys);
         order.addAll(rest);
-        Comparator<Candidate> byOrder = (a, b) -> {
+        Comparator<Candidate> byOrder = comparator(order);
+        Candidate top = keep.get(0);
+        for (Candidate k : keep) {
+            if (byOrder.compare(k, top) < 0) top = k;
+        }
+        return top;
+    }
+
+    private static Comparator<Candidate> comparator(List<Key> order) {
+        return (a, b) -> {
             for (Key key : order) {
                 int cmp = Double.compare(key.value.applyAsDouble(a), key.value.applyAsDouble(b));
                 if (cmp != 0) return cmp;
             }
             return 0;
         };
-        Candidate top = keep.get(0);
-        for (Candidate k : keep) {
-            if (byOrder.compare(k, top) < 0) top = k;
-        }
-        return top;
     }
 
     // 과목마다 분반 하나씩 고르며, 이미 고른 수업과 시간이 겹치면 그 분반은 건너뜀

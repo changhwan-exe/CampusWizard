@@ -40,9 +40,11 @@ public class WizardViewModel extends ViewModel {
         expanded.retainAll(picked.keySet());
     }
 
-    // 3단계에서 보여 줄 추천 시간표들과 그중 고른 것
+    // 3단계에서 보여 줄 추천 시간표들, 가능한 조합 전체(정렬됨), 그중 지금 고른 것 (추천 밖 조합일 수도 있음)
     public final List<Candidate> candidates = new ArrayList<>();
-    public int selected;
+    public final List<Candidate> allCandidates = new ArrayList<>();
+    public TimetableMaker.SortBy sortBy = TimetableMaker.SortBy.RANKING;
+    public Candidate chosen;
 
     // 담은 과목의 남긴 분반들로 추천을 새로 만듦 (all: 개설강좌 전체)
     public void plan(List<Section> all, TimetableMaker.Mover mover) {
@@ -52,14 +54,24 @@ public class WizardViewModel extends ViewModel {
             Set<String> chosen = picked.get(s.code);
             if (chosen != null && chosen.contains(s.number)) groups.get(s.code).add(s);
         }
+        List<Candidate> pool = TimetableMaker.pool(new ArrayList<>(groups.values()), mover);
         candidates.clear();
-        candidates.addAll(TimetableMaker.recommend(new ArrayList<>(groups.values()), mover, ranking));
-        selected = 0;
+        candidates.addAll(TimetableMaker.recommend(pool, ranking));
+        allCandidates.clear();
+        allCandidates.addAll(pool);
+        sortAll(TimetableMaker.SortBy.RANKING);
+        chosen = candidates.isEmpty() ? null : candidates.get(0);
+    }
+
+    // 전체 목록을 그 기준으로 다시 정렬
+    public void sortAll(TimetableMaker.SortBy by) {
+        sortBy = by;
+        TimetableMaker.sort(allCandidates, by, ranking);
     }
 
     // 고른 추천의 수업 블록들 (메인 시간표로 돌려줄 값)
     public ArrayList<Course> selectedMeetings() {
-        return new ArrayList<>(candidates.get(selected).meetings);
+        return new ArrayList<>(chosen.meetings);
     }
 
     public void toggleExpanded(String code) {

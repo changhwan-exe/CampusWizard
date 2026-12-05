@@ -4,10 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.changhwan.campuswizard.model.Candidate;
 import com.changhwan.campuswizard.model.Course;
 import com.changhwan.campuswizard.model.Criterion;
 import com.changhwan.campuswizard.model.Day;
 import com.changhwan.campuswizard.model.Section;
+import com.changhwan.campuswizard.model.TimetableMaker;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -65,5 +67,50 @@ public class WizardViewModelTest {
         assertEquals(1, w.candidates.size());
         assertEquals("02", w.candidates.get(0).sections.get(0).number);
         assertEquals(2, w.selectedMeetings().size());
+    }
+
+    @Test
+    public void planKeepsEveryComboAndChosenFollowsThePick() {
+        WizardViewModel w = new WizardViewModel();
+        List<Section> all = Arrays.asList(sec("A", "01", Day.MON, 9), sec("A", "02", Day.TUE, 9), sec("B", "01", Day.WED, 9));
+        w.togglePicked("A", Arrays.asList("01", "02"));
+        w.togglePicked("B", Arrays.asList("01"));
+        w.ranking.add(Criterion.FEWER_DAYS);
+        w.plan(all, (a, b) -> 0);
+        assertEquals(2, w.allCandidates.size());
+        assertTrue(w.allCandidates.containsAll(w.candidates));
+        assertTrue(w.chosen == w.candidates.get(0));
+        w.chosen = w.allCandidates.get(1);
+        assertEquals(w.allCandidates.get(1).meetings, w.selectedMeetings());
+    }
+
+    @Test
+    public void sortAllChangesOrderAndPlanAgainResetsIt() {
+        WizardViewModel w = new WizardViewModel();
+        List<Section> all = Arrays.asList(sec("A", "01", Day.MON, 9), sec("A", "02", Day.TUE, 13), sec("B", "01", Day.WED, 9));
+        w.togglePicked("A", Arrays.asList("01", "02"));
+        w.togglePicked("B", Arrays.asList("01"));
+        w.ranking.add(Criterion.FEWER_DAYS);
+        w.plan(all, (a, b) -> 0);
+        w.sortAll(TimetableMaker.SortBy.MORNING);
+        assertEquals(TimetableMaker.SortBy.MORNING, w.sortBy);
+        assertTrue(w.allCandidates.get(0).morningMin <= w.allCandidates.get(1).morningMin);
+        Candidate keep = w.chosen;
+        w.sortAll(TimetableMaker.SortBy.ROUTE);
+        assertTrue(w.chosen == keep);   // 정렬해도 고른 조합은 그대로
+        w.plan(all, (a, b) -> 0);
+        assertEquals(TimetableMaker.SortBy.RANKING, w.sortBy);
+        assertEquals(2, w.allCandidates.size());
+    }
+
+    @Test
+    public void planWithNoComboLeavesNothingChosen() {
+        WizardViewModel w = new WizardViewModel();
+        List<Section> all = Arrays.asList(sec("A", "01", Day.MON, 9), sec("B", "01", Day.MON, 9));
+        w.togglePicked("A", Arrays.asList("01"));
+        w.togglePicked("B", Arrays.asList("01"));
+        w.plan(all, (a, b) -> 0);
+        assertTrue(w.allCandidates.isEmpty());
+        assertTrue(w.chosen == null);
     }
 }

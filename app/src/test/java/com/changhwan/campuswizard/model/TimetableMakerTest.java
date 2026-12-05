@@ -125,4 +125,89 @@ public class TimetableMakerTest {
         assertEquals(1, tight.lunchMissDays);
         assertEquals(60, free.gapMin);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void poolHoldsEveryNonClashingCombination() {
+        List<Candidate> pool = TimetableMaker.pool(groups(
+                Arrays.asList(sec("A", "01", Day.MON, 9, 10, "7-101"), sec("A", "02", Day.TUE, 9, 10, "7-101")),
+                Arrays.asList(sec("B", "01", Day.MON, 9, 10, "7-101"), sec("B", "02", Day.WED, 9, 10, "7-101"))), NO_MOVE);
+        assertEquals(3, pool.size());   // A01+B01 은 시간이 겹침
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Candidate> fourCombos() {
+        return TimetableMaker.pool(groups(
+                Arrays.asList(sec("A", "01", Day.MON, 9, 10, "7-101"), sec("A", "02", Day.TUE, 9, 10, "7-101")),
+                Arrays.asList(sec("B", "01", Day.MON, 11, 12, "7-101"), sec("B", "02", Day.WED, 11, 12, "7-101"))), NO_MOVE);
+    }
+
+    @Test
+    public void sortPutsTheChosenKeyFirst() {
+        List<Candidate> list = fourCombos();
+        TimetableMaker.sort(list, TimetableMaker.SortBy.DAYS, Arrays.asList(Criterion.ROUTE));
+        assertEquals(4, list.size());
+        assertEquals(1, list.get(0).days);
+        for (int i = 1; i < list.size(); i++) assertTrue(list.get(i - 1).days <= list.get(i).days);
+    }
+
+    @Test
+    public void rankingSortFollowsMyRankingAndKeepsEveryCombination() {
+        List<Candidate> list = fourCombos();
+        TimetableMaker.sort(list, TimetableMaker.SortBy.RANKING, Arrays.asList(Criterion.FEWER_DAYS));
+        assertEquals(4, list.size());
+        assertEquals(1, list.get(0).days);
+    }
+
+    @Test
+    public void recommendFromPoolMatchesTheGroupsVersionAndLeavesPoolIntact() {
+        List<Candidate> pool = fourCombos();
+        List<Criterion> ranking = Arrays.asList(Criterion.FEWER_DAYS);
+        List<Candidate> fromPool = TimetableMaker.recommend(pool, ranking);
+        assertEquals(4, pool.size());   // 추천을 뽑아도 전체 목록은 그대로
+        assertEquals(3, fromPool.size());
+        assertEquals(1, fromPool.get(0).days);
+        assertTrue(pool.containsAll(fromPool));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void recommendFromPoolGivesTheSameCombinationsAsFromGroups() {
+        List<List<Section>> g = groups(
+                Arrays.asList(sec("A", "01", Day.MON, 9, 10, "7-101"), sec("A", "02", Day.TUE, 13, 14, "7-101")),
+                Arrays.asList(sec("B", "01", Day.MON, 11, 12, "7-101"), sec("B", "02", Day.WED, 15, 16, "7-101")));
+        List<Criterion> ranking = Arrays.asList(Criterion.AFTERNOON, Criterion.FEWER_DAYS);
+        List<Candidate> a = TimetableMaker.recommend(g, NO_MOVE, ranking);
+        List<Candidate> b = TimetableMaker.recommend(TimetableMaker.pool(g, NO_MOVE), ranking);
+        assertEquals(a.size(), b.size());
+        for (int i = 0; i < a.size(); i++) assertEquals(a.get(i).sections, b.get(i).sections);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void sortByMorningAndGapAndLunchAreAscending() {
+        List<Candidate> list = TimetableMaker.pool(groups(
+                Arrays.asList(sec("A", "01", Day.MON, 9, 10, "7-101"), sec("A", "02", Day.MON, 13, 14, "7-101")),
+                Arrays.asList(sec("B", "01", Day.MON, 11, 12, "7-101"), sec("B", "02", Day.TUE, 15, 16, "7-101"))), NO_MOVE);
+        TimetableMaker.sort(list, TimetableMaker.SortBy.MORNING, Arrays.asList(Criterion.ROUTE));
+        for (int i = 1; i < list.size(); i++) assertTrue(list.get(i - 1).morningMin <= list.get(i).morningMin);
+        TimetableMaker.sort(list, TimetableMaker.SortBy.GAP, Arrays.asList(Criterion.ROUTE));
+        for (int i = 1; i < list.size(); i++) assertTrue(list.get(i - 1).gapMin <= list.get(i).gapMin);
+        TimetableMaker.sort(list, TimetableMaker.SortBy.LUNCH, Arrays.asList(Criterion.ROUTE));
+        for (int i = 1; i < list.size(); i++) assertTrue(list.get(i - 1).lunchMissDays <= list.get(i).lunchMissDays);
+    }
+
+    @Test
+    public void sortAndRecommendOnEmptyPoolAreEmpty() {
+        List<Candidate> none = new ArrayList<>();
+        TimetableMaker.sort(none, TimetableMaker.SortBy.ROUTE, Arrays.asList(Criterion.ROUTE));
+        assertTrue(none.isEmpty());
+        assertTrue(TimetableMaker.recommend(none, Arrays.asList(Criterion.ROUTE)).isEmpty());
+    }
+
+    @Test
+    public void truncatedOnlyWhenTheCapIsReached() {
+        assertTrue(TimetableMaker.truncated(TimetableMaker.MAX_COMBOS));
+        assertTrue(!TimetableMaker.truncated(TimetableMaker.MAX_COMBOS - 1));
+    }
 }

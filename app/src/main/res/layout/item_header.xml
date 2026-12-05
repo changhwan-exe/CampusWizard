@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 목록의 구분 헤더 (전공필수 / 전공선택 / 교양필수 / 교양선택) -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="4dp"
+    android:paddingTop="8dp"
+    android:textColor="@color/ink2"
+    android:textSize="14sp"
+    android:textStyle="bold" />

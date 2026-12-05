@@ -38,6 +38,22 @@
             android:layout_height="wrap_content"
             android:textColor="@color/sub"
             android:textSize="13sp" />
+
+        <!-- 분반별 요일 요약. 담기 전에도 시간대를 가늠하도록 -->
+        <TextView
+            android:id="@+id/tvDays"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/sub"
+            android:textSize="12sp" />
+
+        <!-- 교양 영역·비고 메모 -->
+        <TextView
+            android:id="@+id/tvNote"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/primary"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <!-- 담은 과목에서만 보임. 누르면 분반 행을 펼치거나 접음 -->

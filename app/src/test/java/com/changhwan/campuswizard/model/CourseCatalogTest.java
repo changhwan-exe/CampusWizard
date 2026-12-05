@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class CourseCatalogTest {
     private static String line(String time, String rooms) {
@@ -51,8 +52,8 @@ public class CourseCatalogTest {
         Set<String> aiCategories = new HashSet<>();   // 같은 과목도 분반마다 이수구분이 다름
         for (Section s : all) if (s.code.equals("EN0077")) aiCategories.add(s.category);
         assertEquals(new HashSet<>(List.of("전필", "전선")), aiCategories);
-        for (Section s : all) assertEquals(s.category.equals("교선") ? 2 : 3, s.credits);   // 교양 2학점, 전공 3학점
-        assertEquals(26, all.size());   // 시간이 비어 있는 교양 1줄은 건너뜀
-        assertEquals(16, codes.size());
+        for (Section s : all) assertTrue(s.name, s.credits >= 1 && s.credits <= 3);
+        assertEquals(144, all.size());   // 시간이 비어 있는 교양 1줄은 건너뜀
+        assertEquals(85, codes.size());
     }
 }

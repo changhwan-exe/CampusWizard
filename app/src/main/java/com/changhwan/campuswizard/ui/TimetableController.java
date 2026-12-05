@@ -17,7 +17,7 @@ import java.util.Map;
 // 열은 weightSum=보이는 시간(분), 블록과 빈칸의 layout_weight 를 분 수로 주면 위치와 길이가 정해짐
 // 요일 글자·시간 행·요일 열도 여기서 만들어서, 보이는 시간 범위와 요일 목록이 이 파일 한 곳에서만 정해짐
 public class TimetableController {
-    private static final int FIRST_MIN = 9 * 60, LAST_MIN = 18 * 60;
+    static final int FIRST_MIN = 9 * 60, LAST_MIN = 18 * 60;
     private static final int[] PASTEL = {
             0xFFFFD9D9, 0xFFFFE8C7, 0xFFFFF5BF, 0xFFD6F2D3, 0xFFCDEBF7, 0xFFDAD9FF, 0xFFF3D6F5};
 

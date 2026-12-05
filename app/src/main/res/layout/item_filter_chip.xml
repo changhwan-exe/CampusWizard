@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 시트 안의 고르기 칩. 켜지면 보라색으로 꽉 참 -->
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Material3.Chip.Filter"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checkable="true"
+    android:textColor="@color/chip_text"
+    app:checkedIconTint="@color/white"
+    app:chipBackgroundColor="@color/chip_bg"
+    app:chipStrokeColor="@color/line" />

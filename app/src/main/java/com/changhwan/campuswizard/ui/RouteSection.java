@@ -74,6 +74,18 @@ public class RouteSection {
         return min > 0 ? (int) Math.max(1, Math.round(min)) : 0;
     }
 
+    // 아래 구간 목록에 보이는 분(반올림)을 그대로 더한 값이라 요약과 목록이 맞음
+    public static int totalMoveMin(List<Course> meetings, Campus campus) {
+        int total = 0;
+        for (Day d : Day.values()) {
+            List<Course> today = classesOn(meetings, d);
+            for (int i = 0; i + 1 < today.size(); i++) {
+                total += shownMin(campus.minutes(today.get(i), today.get(i + 1)));
+            }
+        }
+        return total;
+    }
+
     // 고른 요일의 지도와 구간별 이동 목록
     private void showDay(Day d) {
         day = d;
