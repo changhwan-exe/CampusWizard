@@ -22,14 +22,6 @@ public class Tradeoff {
         this.textRes = textRes;
     }
 
-    // 순서 상관없이 찾고, 부딪힐 일이 없는 쌍(동선-오후)은 null
-    public static Tradeoff find(Criterion x, Criterion y) {
-        for (Tradeoff t : ALL) {
-            if ((t.a == x && t.b == y) || (t.a == y && t.b == x)) return t;
-        }
-        return null;
-    }
-
     // 고른 조건들 사이에서 부딪히는 쌍들
     public static List<Tradeoff> among(List<Criterion> picked) {
         List<Tradeoff> result = new ArrayList<>();

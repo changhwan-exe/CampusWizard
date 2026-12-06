@@ -87,16 +87,18 @@ def classes():
         ('화면', [('MainActivity', '시간표·오늘 카드·지도'), ('WizardActivity', '단계 Fragment 교체'), ('StepCoursesFragment', '1 과목 담기'),
                 ('StepConditionFragment', '2 조건 고르기'), ('StepResultFragment', '3 추천 결과')]),
         ('부품', [('WizardViewModel', '단계 사이 상태 공유'), ('SubjectAdapter', 'ListView 과목·분반'), ('TimetableController', '시간표 격자 생성'),
-                ('RouteSection', '요일 칩 + 지도 + 목록'), ('RouteMapView', 'Canvas 지도')]),
+                ('RouteSection', '요일 칩 + 지도 + 목록'), ('RouteMapView', 'Canvas 지도'),
+                ('CandidateAdapter', 'RecyclerView 전체 목록'), ('MiniTimetableView', 'Canvas 미니 시간표')]),
     ]
     for (title, items), x in zip(groups, [55, 555]):
         w = 470
-        h = 80 + 100 * len(items)
+        pitch = 100 if len(items) <= 5 else 78
+        h = 80 + pitch * len(items)
         d.rounded_rectangle([x, 120, x + w, 120 + h], radius=18, fill=SOFT, outline=GREEN, width=4)
         center(d, x + w / 2, 132, title, font(32, True), DARK)
         for i, (n, desc) in enumerate(items):
-            d.text((x + 20, 190 + i * 100), n, font=font(30, True), fill=INK)
-            d.text((x + 20, 228 + i * 100), desc, font=font(26), fill=SUB)
+            d.text((x + 20, 190 + i * pitch), n, font=font(30, True), fill=INK)
+            d.text((x + 20, 228 + i * pitch), desc, font=font(26), fill=SUB)
     d.rounded_rectangle([55, 760, 1035, 940], radius=18, fill='white', outline=LINE, width=3)
     center(d, 545, 772, '리소스·데이터 파일 (res/)', font(30, True), DARK)
     rows = ['layout/*.xml  화면·목록 항목  /  drawable/  카드·탭·막대 모양', 'values/  strings, themes(style), colors  /  color/  탭 글자색',

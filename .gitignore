@@ -23,3 +23,5 @@ local.properties
 *.pptx
 __pycache__/
 /보고서/작업파일/cover.json
+/보고서/*.mp4
+/보고서/*.m4a

@@ -5,6 +5,7 @@ import com.changhwan.campuswizard.model.Candidate;
 import com.changhwan.campuswizard.model.Course;
 import com.changhwan.campuswizard.model.Criterion;
 import com.changhwan.campuswizard.model.Section;
+import com.changhwan.campuswizard.model.SectionFilter;
 import com.changhwan.campuswizard.model.TimetableMaker;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -21,6 +22,9 @@ public class WizardViewModel extends ViewModel {
 
     // 분반 행을 펼쳐 둔 과목번호들 (담았다고 자동으로 펼치지 않고, 오른쪽 버튼으로만 펼침). 담은 과목만 펼칠 수 있음
     public final Set<String> expanded = new HashSet<>();
+
+    // 1단계 필터 조건 (이전 단계로 돌아와도 유지)
+    public final SectionFilter filter = SectionFilter.defaults();
 
     // 고른 우선순위 조건 (index 0 이 1순위)
     public final List<Criterion> ranking = new ArrayList<>();

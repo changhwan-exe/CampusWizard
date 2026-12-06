@@ -31,7 +31,7 @@ import java.util.Map;
 // 전공·교양은 한 목록에 이수구분 헤더로 나뉘고, 조건은 [필터] 시트에서 고름
 public class StepCoursesFragment extends Fragment {
     private final Map<String, List<Section>> catalog = new LinkedHashMap<>();   // 과목번호 -> 분반들
-    private final SectionFilter filter = SectionFilter.defaults();
+    private SectionFilter filter;
     private WizardViewModel wizard;
     private SubjectAdapter adapter;
     private TextView tvPicked, tvCount;
@@ -46,6 +46,7 @@ public class StepCoursesFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         wizard = new ViewModelProvider(requireActivity()).get(WizardViewModel.class);
+        filter = wizard.filter;
         for (Section s : CourseCatalog.load(requireContext())) {
             catalog.computeIfAbsent(s.code, k -> new ArrayList<>()).add(s);
         }
